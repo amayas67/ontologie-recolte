@@ -1,0 +1,26 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q36 — requête FÉDÉRÉE vers Wikidata pour les 10 wilayas de l'ABox
+# alignées par owl:sameAs (les MÊMES entités administratives — chaque QID a été
+# vérifié wdt:P31 = wd:Q240601 « wilaya d'Algérie » le 30/11/2026).
+# Le SERVICE récupère le libellé FR officiel de chaque province.
+#
+# GESTION D'ERREURS / REPLI :
+#   - Wikidata autorise les requêtes fédérées mais impose un User-Agent : en cas
+#     d'indisponibilité (429/timeout, réseau coupé), la requête échoue SANS casser
+#     le graphe local — tolérée hors ligne par build_and_run.py.
+#   - Repli local : owl:sameAs + rec:nomZone donnent déjà l'équivalence et le nom
+#     officiel sans aucun service distant.
+# En ligne : 10 lignes (une par wilaya, avec son code).
+SELECT ?code ?wilaya ?wd ?libelle WHERE {
+  ?wilaya owl:sameAs ?wd ;
+          rec:codeWilaya ?code .
+  FILTER(STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/"))
+  SERVICE <https://query.wikidata.org/sparql> {
+    ?wd rdfs:label ?libelle .
+    FILTER(LANG(?libelle) = "fr")
+  }
+}
+ORDER BY ?code

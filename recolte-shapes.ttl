@@ -1,0 +1,261 @@
+@prefix rec: <https://amayas67.github.io/ontologie-recolte/recolte#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Contraintes de COMPLÉTUDE des données (monde fermé), complémentaires de
+# l'ontologie OWL. OWL (monde ouvert) ne peut pas dire « cette donnée doit
+# être présente » : SHACL le peut.
+#
+# Alignée sur le diagramme cible et les champs RÉELS des
+# formulaires hassad.dz :
+#   formulaire n°1 (طلب دراسة الحصاد) : nom, prénom, téléphone (optionnel),
+#       wilaya, commune, culture, superficie (ha), stade de maturité,
+#       GPS OBLIGATOIRE (latitude + longitude de la parcelle) ;
+#   formulaire n°2 (التصريح بالإنتاج) : idem AVEC le stade de maturité
+#       (révision du 05/12) ET la quantité (قنطار).
+#   Stades : laiteux / pateux / complet / pretRecolte.
+#   Statuts du workflow : en attente / en cours / traitée / rejetée.
+# Jamais demandés à l'agriculteur : machine, organisme (traiteePar).
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Le champ aCarteFellah du diagramme cible : boolean [1..1] — OWL ne peut pas
+# exiger sa présence (monde ouvert), SHACL oui (test T3).
+rec:AgriculteurShape a sh:NodeShape ;
+    sh:targetClass rec:Agriculteur ;
+    sh:property [
+        sh:path rec:aCarteFellah ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "Le champ aCarteFellah (carte fellah : بطاقة الفلاح) du diagramme cible est obligatoire et unique — c'est lui que les règles ∀faitePar du TBox contraignent par canal."
+    ] ;
+    sh:property [
+        sh:path rec:nom ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Le nom (اللقب) est un champ obligatoire du formulaire."
+    ] ;
+    sh:property [
+        sh:path rec:prenom ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Le prénom (الاسم) est un champ obligatoire du formulaire."
+    ] .
+
+# CLASSE PARCELLE — GPS OBLIGATOIRE (révision demandée) : latitude et
+# longitude [1..1] chacune (une seule paire de coordonnées par parcelle,
+# propriétés fonctionnelles de la TBox). Une parcelle sans localisation
+# n'est pas soumissible — le formulaire hassad.dz exige le champ, et ce
+# contrôle SHACL détecte toute parcelle incomplète du graphe.
+rec:ParcelleShape a sh:NodeShape ;
+    sh:targetClass rec:Parcelle ;
+    sh:property [
+        sh:path rec:latitude ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "La latitude (GPS) d'une parcelle est OBLIGATOIRE et unique (تحديد موقع القطعة الأرضية) — une parcelle sans localisation n'est pas soumissible."
+    ] ;
+    sh:property [
+        sh:path rec:longitude ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "La longitude (GPS) d'une parcelle est OBLIGATOIRE et unique (تحديد موقع القطعة الأرضية) — une parcelle sans localisation n'est pas soumissible."
+    ] ;
+    sh:property [
+        sh:path rec:situeeDans ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class rec:Commune ;
+        sh:message "Chaque parcelle est située dans exactement une commune (situeeDans [1..1] du diagramme cible)."
+    ] ;
+    sh:property [
+        sh:path rec:cultiveeEn ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class rec:Culture ;
+        sh:message "Chaque parcelle porte exactement une culture (cultiveeEn [1..1] du diagramme cible)."
+    ] .
+
+# Chaque opération porte les champs obligatoires des deux formulaires.
+rec:OperationRecolteShape a sh:NodeShape ;
+    sh:targetClass rec:OperationRecolte ;
+    sh:property [
+        sh:path rec:faitePar ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class rec:Agriculteur ;
+        sh:message "Chaque opération est faite par exactement un agriculteur (faitePar [1..1] du diagramme cible)."
+    ] ;
+    sh:property [
+        sh:path rec:concerneParcelle ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class rec:Parcelle ;
+        sh:message "Chaque opération concerne exactement une parcelle (concerneParcelle [1..1] du diagramme cible)."
+    ] ;
+    sh:property [
+        sh:path rec:superficieHa ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "La superficie (المساحة, en hectares) est un champ obligatoire des deux formulaires."
+    ] ;
+    sh:property [
+        sh:path rec:referenceSuivi ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Chaque opération porte une référence de suivi (إشارة مرجعية) : le code que renvoie hassad.dz au soumetteur."
+    ] ;
+    sh:property [
+        sh:path rec:statutTraitement ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "en attente" "en cours" "traitée" "rejetée" ) ;
+        sh:message "Le statut du dossier doit être exactement une des 4 valeurs du workflow : en attente, en cours, traitée ou rejetée."
+    ] ;
+    sh:property [
+        sh:path rec:quantiteEstimeeQx ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:message "La quantité estimée (الكمية المقدرة, en quintaux) est obligatoire sur TOUTE opération (révision du 07/12) : le formulaire n°1 la collecte comme le n°2 — le demandeur estime sa production (rendement attendu × superficie), le déclarant la sienne. Elle est conservée par la conversion déclaration → demande."
+    ] .
+
+# Formulaire n°1 : le stade de maturité (مرحلة نضج الحبوب) est obligatoire —
+# champ direct de la demande, valeurs du diagramme cible.
+rec:DemandeMoissonShape a sh:NodeShape ;
+    sh:targetClass rec:DemandeMoisson ;
+    sh:property [
+        sh:path rec:stadeMaturite ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "laiteux" "pateux" "complet" "pretRecolte" ) ;
+        sh:message "Le stade de maturité du grain (مرحلة نضج الحبوب) est un champ obligatoire du formulaire n°1 : laiteux, pateux, complet ou pretRecolte (جاهز للحصاد)."
+    ] .
+
+# Formulaire n°2 (révision du 05/12) : le stade de maturité est AUSSI
+# obligatoire sur les déclarations — le champ est collecté comme au n°1. Il
+# faut qu'une déclaration convertie en demande (l'admin attribue une carte
+# fellah au déclarant) porte déjà son stade.
+rec:DeclarationProductionShape a sh:NodeShape ;
+    sh:targetClass rec:DeclarationProduction ;
+    sh:property [
+        sh:path rec:stadeMaturite ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:in ( "laiteux" "pateux" "complet" "pretRecolte" ) ;
+        sh:message "Le stade de maturité du grain (مرحلة نضج الحبوب) est désormais un champ obligatoire du formulaire n°2 (révision du 05/12) : laiteux, pateux, complet ou pretRecolte (جاهز للحصاد) — il est conservé quand l'administrateur convertit la déclaration en demande."
+    ] ;
+    .
+
+# CLASSE CARTE : chaque carte fellah recensée porte EXACTEMENT un
+# numéro (رقم البطاقة) — c'est lui que le raisonneur confronte au numéro
+# saisi dans le formulaire n°1 ; le marqueur de révocation (révision du
+# 05/12, back-office admin) est un booléen unique. Le TITULAIRE n'est exigé
+# que pour une carte ACTIVE : une carte RÉVOQUÉE (rec:carteRevoquee = true)
+# voit son lien possedeCarte/estPorteePar coupé dans le graphe vivant — le
+# titre reste recensé pour l'historique, plus personne ne le porte (contrainte
+# SPARQL conditionnelle, SHACL cœur ne sachant pas conditionner un sh:path).
+rec:CarteShape a sh:NodeShape ;
+    sh:targetClass rec:Carte ;
+    sh:property [
+        sh:path rec:numeroCarte ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Chaque carte fellah recensée porte exactement un numéro (رقم البطاقة) — le titre est unique, c'est lui que le raisonneur vérifie à la soumission d'une demande."
+    ] ;
+    sh:property [
+        sh:path rec:dateDelivrance ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "La date de délivrance (تاريخ الإصدار) de la carte fellah, si elle est connue, est une seule date."
+    ] ;
+    sh:property [
+        sh:path rec:carteRevoquee ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "Le marqueur de révocation (rec:carteRevoquee, back-office admin) est un booléen unique : la carte révoquée reste recensée mais n'est plus valable."
+    ] ;
+    sh:sparql [
+        sh:message "Chaque carte fellah ACTIVE est portée par un titulaire (possedeCarte / estPorteePar inférée) ; une carte RÉVOQUÉE (rec:carteRevoquee = true) n'est plus portée — son lien est coupé du graphe vivant et le titre reste recensé pour l'historique." ;
+        sh:select """PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT $this WHERE {
+  FILTER NOT EXISTS { $this rec:carteRevoquee true }
+  FILTER NOT EXISTS { ?a rec:possedeCarte $this }
+}"""
+    ] .
+
+# Les machines compatibles suggérées sont INFÉRÉES (jamais saisies) : la
+# chaîne concerneParcelle ∘ cultiveeEn ∘ compatibleAvec⁻ produit TOUTES les
+# machines compatibles avec la culture de la parcelle (souvent plusieurs —
+# 2 moissonneuses-batteuses par espèce). C'est à l'ADMINISTRATEUR de choisir
+# laquelle affecter (machineAffectee) ou de rejeter le dossier.
+rec:MachineShape a sh:NodeShape ;
+    sh:targetClass rec:OperationRecolte ;
+    sh:property [
+        sh:path rec:machineCompatibleSuggeree ;
+        sh:class rec:MoissonneuseBatteuse ;
+        sh:message "Les machines compatibles suggérées (INFÉRÉES par le raisonneur via la chaîne concerneParcelle ∘ cultiveeEn ∘ compatibleAvec⁻) sont toutes des moissonneuses-batteuses — l'agriculteur ne les spécifie jamais ; l'administrateur choisit parmi elles."
+    ] .
+
+# L'affectation définitive est une DÉCISION de l'administrateur (ASSERTÉE,
+# jamais inférée) : exactement une machine, choisie PARMI LES SUGGÉRÉES du
+# même dossier (le back-office ne propose que des machines compatibles).
+rec:AffectationShape a sh:NodeShape ;
+    sh:targetClass rec:OperationRecolte ;
+    sh:property [
+        sh:path rec:machineAffectee ;
+        sh:maxCount 1 ;
+        sh:class rec:Machine ;
+        sh:message "L'affectation définitive (rec:machineAffectee) est une décision de l'administrateur — au plus une machine affectée par opération, jamais inférée par le raisonneur, et choisie parmi les machines compatibles suggérées."
+    ] .
+
+# (révision « parc » du 06/12) TOUTE machine du PARC ACTIF (hors machines
+# retirées du back-office — rec:machineSupprimee, dont les compatibilités
+# sont coupées du graphe vivant) est compatible avec AU MOINS une culture —
+# axiome TBox Machine ⊑ ∃compatibleAvec.Culture, garde du back-office
+# (/admin/machine/ajout refuse une machine sans culture cochée) et forme
+# SHACL ci-dessous (cible SPARQL : les machines NON retirées). Le chemin
+# ALTERNATIF couvre la propriété GÉNÉRALE compatibleAvec (matériel
+# d'appoint : tracteurs, presses, remorques, faucheuses) ET sa
+# sous-propriété moissonCompatibleAvec (moissonneuses-batteuses, seules
+# suggérées par la chaîne du raisonneur) : minCount 1 vaut pour TOUTES les
+# deux.
+rec:ParcMachineShape a sh:NodeShape ;
+    sh:target [
+        a sh:SPARQLTarget ;
+        sh:select """PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?this WHERE {
+  ?this a rec:Machine .
+  FILTER NOT EXISTS { ?this rec:machineSupprimee "true"^^xsd:boolean }
+}""" ;
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( rec:compatibleAvec rec:moissonCompatibleAvec ) ] ;
+        sh:minCount 1 ;
+        sh:class rec:Culture ;
+        sh:message "Toute machine du parc (rec:Machine) est compatible avec au moins une culture (rec:compatibleAvec, ou sa sous-propriété rec:moissonCompatibleAvec pour les moissonneuses-batteuses) — axiome Machine ⊑ ∃compatibleAvec.Culture ; le back-office refuse l'ajout d'une machine sans culture compatible."
+    ] .
+
+# (révision « parc » du 06/12) UNE MACHINE = UN SEUL AGRICULTEUR À LA FOIS :
+# au plus UN dossier portant rec:machineAffectee vers la même machine (chemin
+# INVERSE — les dossiers qui pointent la machine). Écho de l'axiome OWL
+# « machineAffectee inverse-fonctionnelle » ; pour réaffecter une machine
+# occupée, l'ADMINISTRATEUR doit d'abord la REPRENDRE via le back-office
+# (rec:machineReprise = true) : l'affectation est coupée du graphe vivant.
+rec:AffectationUniqueShape a sh:NodeShape ;
+    sh:targetClass rec:Machine ;
+    sh:property [
+        sh:path [ sh:inversePath rec:machineAffectee ] ;
+        sh:maxCount 1 ;
+        sh:message "Une machine n'est affectée qu'à AU PLUS UN dossier (un seul agriculteur) à la fois — rec:machineAffectee est inverse-fonctionnelle ; l'administrateur doit d'abord la REPRENDRE via le back-office (rec:machineReprise) avant de la réaffecter."
+    ] .

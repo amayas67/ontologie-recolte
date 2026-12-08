@@ -1,0 +1,18 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q48 — WILAYAS SANS AUCUNE OPÉRATION recensée (couverture NON exploitée) :
+# les wilayas officielles (58, codeWilaya 01–58) où aucun dossier n'a été
+# déposé — aucune parcelle, donc aucune demande ni déclaration (NOT EXISTS
+# sur la chaîne concerneParcelle ∘ situeeDans ∘ dansWilaya). Les organismes
+# (DSA + CCLS/AGRODRIVE) y couvrent pourtant la wilaya : c'est le potentiel
+# de la plateforme, pas un trou de couverture.
+SELECT ?code ?wilaya
+WHERE {
+  ?z a rec:Wilaya ; rec:nomZone ?wilaya ; rec:codeWilaya ?code .
+  FILTER NOT EXISTS {
+    ?op rec:concerneParcelle ?p .
+    ?p rec:situeeDans ?c .
+    ?c rec:dansWilaya ?z .
+  }
+}
+ORDER BY ?code

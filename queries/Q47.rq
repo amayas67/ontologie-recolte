@@ -1,0 +1,15 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q47 — COMMUNES avec PLUSIEURS parcelles (GROUP BY + HAVING >= 2) : les
+# communes où la plateforme gère plusieurs parcelles, avec leur wilaya
+# (chaîne situeeDans → dansWilaya) et le nombre de parcelles — utile pour
+# repérer les zones de regroupement logistique des moissonneuses.
+SELECT ?commune ?wilaya (COUNT(?p) AS ?nbParcelles)
+WHERE {
+  ?p a rec:Parcelle ; rec:situeeDans ?c .
+  ?c rec:nomZone ?commune ; rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+}
+GROUP BY ?commune ?wilaya
+HAVING(COUNT(?p) >= 2)
+ORDER BY DESC(?nbParcelles) ?commune

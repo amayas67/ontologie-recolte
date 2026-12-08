@@ -1,0 +1,19 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# Q33 — INVENTAIRE complet des correspondances externes (URI vérifiées le
+# 30/11/2026 — méthode et justifications : CORRESPONDANCES-EXTERNES.md).
+# Types couverts : skos:exactMatch / skos:closeMatch (équivalence dans le contexte
+# du vocabulaire / proximité), skos:related (lien thématique), owl:sameAs (les 10
+# individus-wilaya = les mêmes entités administratives Wikidata, P31 vérifié) et
+# rdfs:seeAlso (documentaire, sans prétention d'équivalence).
+# Attendu : 40 liaisons — 28 skos (6+3 DBpedia, 11+3 AGROVOC, 2+2 Wikidata,
+# 1 related d'origine), 10 owl:sameAs, 2 rdfs:seeAlso.
+SELECT ?type ?concept ?ressource WHERE {
+  ?concept ?type ?ressource .
+  FILTER(?type IN (skos:exactMatch, skos:closeMatch, skos:related,
+                   owl:sameAs, rdfs:seeAlso))
+}
+ORDER BY ?type ?concept

@@ -1,0 +1,9 @@
+# Q27 — Références de suivi par préfixe du workflow réel (REQ- / DECL-)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?canal (COUNT(?op) AS ?nb) (MIN(?ref) AS ?premiere) (MAX(?ref) AS ?derniere)
+WHERE {
+  ?op a rec:OperationRecolte ; rec:referenceSuivi ?ref .
+  BIND(IF(STRSTARTS(?ref, "REQ-"), "demandes (REQ-)", "déclarations (DECL-)") AS ?canal)
+}
+GROUP BY ?canal
+ORDER BY ?canal

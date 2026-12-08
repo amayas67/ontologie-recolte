@@ -1,0 +1,40 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Q37 — MACHINES DISPONIBLES : le PARC ACTIF (toute rec:Machine, hors
+# machines retirées du parc via le back-office — rec:machineSupprimee — qui
+# restent recensées pour l'historique). Pour chaque machine : son TYPE (la
+# sous-classe directe de rec:Machine, extraite par STRAFTER), les CULTURES
+# COMPATIBLES (GROUP_CONCAT des ESPÈCES distinctes de ses rec:compatibleAvec
+# — révision « parc » du 06/12 : TOUTE machine a au moins une culture, axiome
+# Machine ⊑ ∃compatibleAvec.Culture), le nombre de cultures individuelles et
+# le nombre d'affectations DÉCISION admin (rec:machineAffectee — les seules
+# assertées, jamais inférées). INVARIANT (révision du 06/12) : une machine
+# n'est affectée qu'à AU PLUS UN dossier — un seul agriculteur à la fois
+# (machineAffectee inverse-fonctionnelle) — donc ?nbAffectations ∈ {0, 1} ;
+# une machine affectée redevient disponible quand l'ADMINISTRATEUR décide
+# de la REPRENDRE (rec:machineReprise, back-office). Les OPTIONAL gardent
+# les machines sans affectation (matériel d'appoint, dossiers en attente…).
+SELECT ?machine ?type
+       (GROUP_CONCAT(DISTINCT ?espece ; separator=" ; ") AS ?culturesCompatibles)
+       (COUNT(DISTINCT ?culture) AS ?nbCulturesCompatibles)
+       (COUNT(DISTINCT ?dossier) AS ?nbAffectations)
+WHERE {
+  ?m a rec:Machine ; rec:nomMachine ?machine .
+  FILTER NOT EXISTS { ?m rec:machineSupprimee "true"^^xsd:boolean }
+  ?m a ?t .
+  ?t rdfs:subClassOf rec:Machine .
+  FILTER(?t != rec:Machine && isIRI(?t))
+  BIND(STRAFTER(STR(?t), "#") AS ?type)
+  OPTIONAL {
+    ?m rec:compatibleAvec ?culture .
+    ?culture a ?cl .
+    ?cl rdfs:subClassOf rec:Culture .
+    FILTER(?cl != rec:Culture && isIRI(?cl))
+    BIND(STRAFTER(STR(?cl), "#") AS ?espece)
+  }
+  OPTIONAL { ?dossier rec:machineAffectee ?m }
+}
+GROUP BY ?machine ?type
+ORDER BY DESC(?nbCulturesCompatibles) ?machine

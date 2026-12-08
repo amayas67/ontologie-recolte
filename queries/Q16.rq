@@ -1,0 +1,10 @@
+# Q16 — Opérations par wilaya (chaîne spatiale parcelle → commune → wilaya)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?wilaya (COUNT(?op) AS ?nbOperations)
+WHERE {
+  ?op a rec:OperationRecolte ; rec:concerneParcelle ?p .
+  ?p rec:situeeDans ?c . ?c rec:dansWilaya ?w .
+  ?w rec:nomZone ?wilaya .
+}
+GROUP BY ?w ?wilaya
+ORDER BY DESC(?nbOperations) ?wilaya

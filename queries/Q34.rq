@@ -1,0 +1,22 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# Q34 — correspondances vers AGROVOC (FAO) — le vocabulaire agricole de
+# référence. 11 skos:exactMatch (4 céréales, Agriculteur, Parcelle, 5 machines :
+# même extension dans le vocabulaire FAO) + 3 skos:closeMatch (récolte/harvesting,
+# culture/crops « plante de culture », commune générique) — chaque URI a été
+# vérifiée par le endpoint SPARQL officiel http://agrovoc.fao.org/sparql
+# (libellés fr/en + portée). Triticale est volontairement NON aligné : AGROVOC
+# n'a que le concept PRODUIT c_7949 « triticales (produit) », pas la plante.
+# Attendu : 14 lignes.
+SELECT ?concept ?type ?libelleLocal ?agrovoc WHERE {
+  ?concept ?type ?agrovoc .
+  FILTER(?type IN (skos:exactMatch, skos:closeMatch))
+  FILTER(STRSTARTS(STR(?agrovoc), "http://aims.fao.org/aos/agrovoc/"))
+  OPTIONAL {
+    ?concept rdfs:label ?libelleLocal .
+    FILTER(LANG(?libelleLocal) = "fr")
+  }
+}
+ORDER BY ?type ?concept

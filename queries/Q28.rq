@@ -1,0 +1,12 @@
+# Q28 — Bilan par espèce cultivée : nb de parcelles + surface travaillée (SUM)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?espece (COUNT(DISTINCT ?p) AS ?nbParcelles)
+       (SUM(?sup) AS ?surfaceOperations) (COUNT(?op) AS ?dossiers)
+WHERE {
+  ?p a rec:Parcelle ; rec:cultiveeEn ?c .
+  ?c a ?espece .
+  FILTER(?espece IN (rec:BleDur, rec:BleTendre, rec:Orge, rec:Triticale, rec:Avoine))
+  OPTIONAL { ?op rec:concerneParcelle ?p ; rec:superficieHa ?sup }
+}
+GROUP BY ?espece
+ORDER BY DESC(?nbParcelles)

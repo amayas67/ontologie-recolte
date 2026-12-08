@@ -1,0 +1,13 @@
+# Q22 — Opérations supérieures à 100 quintaux (FILTER numérique) — les DEUX
+# canaux depuis la révision du 07/12 : la quantité estimée est portée par
+# OperationRecolte (demandes comme déclarations).
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?reference ?quantite ?commune ?wilaya
+WHERE {
+  ?d a rec:OperationRecolte ; rec:referenceSuivi ?reference ;
+     rec:quantiteEstimeeQx ?qte ; rec:concerneParcelle ?p .
+  ?p rec:situeeDans ?c . ?c rec:nomZone ?commune ; rec:dansWilaya ?w .
+  ?w rec:nomZone ?wilaya .
+  FILTER(?qte > 100)
+}
+ORDER BY DESC(?qte)

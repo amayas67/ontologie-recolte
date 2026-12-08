@@ -1,0 +1,27 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q50 — BILAN WORKFLOW COMPLET par dossier (la « vue back-office ») : pour
+# chaque opération — référence de suivi (إشارة مرجعية), CANAL (demande /
+# déclaration, matérialisé par UNION car OperationRecolte est abstraite),
+# agriculteur, wilaya (chaîne situeeDans → dansWilaya), statut du workflow,
+# organisme traitant INFÉRÉ (R1/R2 — jamais saisi) et machine AFFECTÉE
+# (DÉCISION admin, vide pour les dossiers en attente / en cours / rejetés
+# et pour les déclarations).
+SELECT ?reference ?canal ?agriculteur ?wilaya ?statut ?organisme ?machineAffectee
+WHERE {
+  ?op rec:referenceSuivi ?reference ;
+      rec:statutTraitement ?statut ;
+      rec:faitePar ?a ;
+      rec:concerneParcelle ?p .
+  ?a rec:nom ?nom ; rec:prenom ?prenom .
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+  ?p rec:situeeDans ?c .
+  ?c rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+  { ?op a rec:DemandeMoisson . BIND("demande" AS ?canal) }
+  UNION
+  { ?op a rec:DeclarationProduction . BIND("déclaration" AS ?canal) }
+  OPTIONAL { ?op rec:traiteePar ?o . ?o rec:nomOrganisme ?organisme }
+  OPTIONAL { ?op rec:machineAffectee ?ma . ?ma rec:nomMachine ?machineAffectee }
+}
+ORDER BY ?canal ?reference

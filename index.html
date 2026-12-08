@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontologie « Récolte » — Documentation</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1f2330; --accent:#2f6f4e; --accent2:#3a5a40;
+          --border:#d7dce3; --code-bg:#eef0f3; --def:#7a5c00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         background:var(--bg); color:var(--fg); line-height:1.6; font-size:clamp(.95rem,2.4vw,1.05rem); }
+  header { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
+           padding:2rem 1.25rem; text-align:center; }
+  header h1 { margin:0; font-size:clamp(1.4rem,5vw,2.2rem); }
+  header .meta { margin-top:.5rem; opacity:.92; font-size:clamp(.8rem,2.4vw,1rem); }
+  main { max-width:1000px; margin:0 auto; padding:1rem 1.25rem 2rem; }
+  section { background:#fff; border:1px solid var(--border); border-radius:8px;
+            padding:1rem 1.25rem; margin-bottom:1.25rem; }
+  h2 { color:var(--accent); font-size:clamp(1.1rem,3.2vw,1.4rem); margin-top:0;
+       border-bottom:2px solid var(--accent); padding-bottom:.3rem; }
+  h3 { color:var(--accent2); font-size:1.05rem; margin:1rem 0 .25rem; }
+  a { color:var(--accent); }
+  code { background:var(--code-bg); padding:.1rem .35rem; border-radius:4px;
+         font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em; }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:6px;
+        padding:.8rem; overflow-x:auto; font-size:.85rem; line-height:1.45; }
+  pre code { background:none; padding:0; }
+  .table-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th,td { border:1px solid var(--border); padding:.45rem .55rem; text-align:left;
+          vertical-align:top; word-break:break-word; }
+  th { background:#eef3f0; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  .tag { display:inline-block; font-size:.72rem; font-weight:700; padding:.1rem .4rem;
+         border-radius:4px; margin-left:.3rem; vertical-align:middle; }
+  .tag.def { background:#fff3cd; color:var(--def); }
+  .tag.dis { background:#fde2e2; color:#9a3b3b; }
+  .tag.enum { background:#e2eafb; color:#27408b; }
+  .tag.func { background:#e7f3ea; color:#2f6f4e; }
+  .tag.exact { background:#e7f3ea; color:#2f6f4e; }
+  .tag.close { background:#e2eafb; color:#27408b; }
+  .tag.rel { background:#fff3cd; color:var(--def); }
+  .tag.same { background:#f3e8ff; color:#6b21a8; }
+  .tag.see { background:#eef0f3; color:#555; }
+  .src { display:inline-block; font-size:.7rem; font-weight:700; padding:.08rem .4rem;
+         border-radius:4px; margin-right:.3rem; vertical-align:middle; color:#fff; }
+  .src.agrovoc { background:#1a7f37; }
+  .src.wikidata { background:#337ab7; }
+  .src.dbpedia { background:#8a8a8a; }
+  .ext:after { content:"↗"; font-size:.75em; margin-left:.15rem; color:#888; }
+  .filtres label { font-weight:600; margin-right:.4rem; }
+  .filtres select { padding:.25rem .5rem; border:1px solid var(--border);
+                    border-radius:5px; font-size:.9rem; }
+  .cache { display:none !important; }
+  /* Arbre de classification (CSS) */
+  .tree ul { list-style:none; padding-left:1.4rem; margin:.2rem 0; position:relative; }
+  .tree > ul { padding-left:0; }
+  .tree li { position:relative; margin:.25rem 0; }
+  .tree li::before { content:""; position:absolute; left:-.9rem; top:-.1rem;
+       width:.6rem; height:1.1rem; border-left:1px solid var(--border);
+       border-bottom:1px solid var(--border); }
+  .tree > ul > li::before { border:none; }
+  .tree li::after { content:""; position:absolute; left:-.9rem; top:1rem;
+       width:.6rem; border-left:1px solid var(--border); }
+  .tree li:last-child::after { display:none; }
+  .node { background:var(--code-bg); border:1px solid var(--border); border-radius:5px;
+          padding:.15rem .5rem; display:inline-block; }
+  .note { font-size:.85rem; color:#555; font-style:italic; }
+  .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .downloads a { display:inline-block; margin:.25rem .5rem .25rem 0; background:var(--accent);
+       color:#fff; padding:.5rem .9rem; border-radius:6px; text-decoration:none; font-size:.9rem; }
+  footer { text-align:center; padding:1rem; color:#666; font-size:.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ontologie « Récolte »</h1>
+  <div class="meta">
+    Récolte agricole en Algérie — 5 cultures (les céréales du formulaire hassad.dz) — ancrée sur la plateforme <strong>hassad.dz</strong><br>
+    M2 SII — Ontologies et Web Sémantique — Mme AIT YAKOUB — Aziz AMAYAS &amp; Hamza MELISSA
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Présentation</h2>
+    <p>Cette ontologie modélise la <strong>récolte agricole en Algérie</strong> — les <strong>5 cultures du formulaire en ligne</strong> de la plateforme <a href="https://hassad.dz" target="_blank">hassad.dz</a>
+    (ministère de l'Agriculture, campagne moisson-battage) : blé dur, blé tendre, orge, triticale et avoine (نوع المحصول). Elle couvre les
+    <strong>deux démarches du site</strong> : la <em>demande directe de moissonneuse</em> (avec carte fellah) et la
+    <em>déclaration de production</em> (sans carte), dont le dossier est étudié par l'unique opérateur de moisson de la wilaya —
+    sa CCLS, remplacée par AGRODRIVE sur <strong>22 wilayas</strong> (règle « un seul opérateur par wilaya » ; chaque wilaya garde sa DSA pour les déclarations). La wilaya, la commune et le
+    <strong>GPS de la parcelle (obligatoire)</strong> sont
+    fournis avec les informations ; <strong>la machine n'est jamais choisie ni demandée par l'agriculteur : c'est le raisonneur</strong>
+    qui suggère les machines compatibles avec la culture de la parcelle (chaîne de propriétés OWL 2, souvent plusieurs) —
+    <strong>l'administrateur choisit ensuite laquelle affecter</strong> (ou rejette la demande). <strong>Vérification en direct du site hassad.dz (28/11/2026)</strong> : les 5 cultures (ids <code>ble_dur/ble_tendre/orge/triticale/avoine</code>), les 4 stades (<code>laiteux/pateux/complet/pret</code>), l'unité hectare, la déclaration réservée aux non-titulaires de la carte fellah, la référence de suivi et les statuts de traitement sont conformes. Elle est exprimée en <strong>OWL 2 DL</strong> (logiques de
+    description, sous-langage SROIQ(D)), construite avec <code>rdflib</code>, raisonnée avec
+    <code>owlrl</code> (OWL 2 RL) et exposée via un endpoint SPARQL <code>Flask</code>.</p>
+    <div class="downloads">
+      <strong>Télécharger :</strong>
+      <a href="recolte.ttl">recolte.ttl (Turtle)</a>
+      <a href="recolte.owl">recolte.owl (RDF/XML)</a>
+      <a href="recolte_infere.ttl">recolte_infere.ttl (inféré)</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Concepts (classes)</h2>
+    <p>26 classes organisées sous <code>owl:Thing</code> — alignées sur le <strong>diagramme
+      cible</strong> : <code>OperationRecolte</code> est <span class="tag def">abstraite</span>
+      (toute opération est une demande ou une déclaration) ; l'agriculteur porte le champ
+      <code>aCarteFellah : boolean [1..1]</code> et les règles <code>∀faitePar</code> du
+      diagramme (demande = titulaires, déclaration = non-titulaires) ; le stade de maturité
+      (<code>laiteux, pateux, complet, pretRecolte</code>) est collecté par les DEUX formulaires
+      (révision du 05/12 : <code>stadeMaturite [1..1]</code> sur <code>OperationRecolte</code> —
+      une déclaration de déclarant auquel l'admin attribue une carte est convertible en demande) ;
+      les déclarations sont traitées par la <strong>DSA</strong> (règle
+      <code>∀traiteePar.DSA</code>).</p>
+    <div class="tree">
+      <ul>
+        <li><span class="node">OperationRecolte</span> <span class="note">— racine abstraite</span>
+          <ul>
+            <li><span class="node">DemandeMoisson</span> <span class="note">(formulaire n°1 — stadeMaturite)</span></li>
+            <li><span class="node">DeclarationProduction</span> <span class="note">(formulaire n°2 — stadeMaturite depuis la révision 05/12 ; quantiteEstimeeQx désormais sur OperationRecolte)</span></li>
+          </ul>
+        </li>
+        <li><span class="node">Agriculteur</span> <span class="note">(nom, prénom, téléphone, <code>aCarteFellah [1..1]</code>)</span></li>
+        <li><span class="node">Parcelle</span> <span class="note">(GPS obligatoire [1..1] ; situeeDans ; cultiveeEn)</span></li>
+        <li><span class="node">Culture</span>
+          <ul>
+            <li><span class="node">BleDur</span>, <span class="node">BleTendre</span>, <span class="node">Orge</span>, <span class="node">Triticale</span>, <span class="node">Avoine</span>
+              <span class="note">(les 5 céréales du menu « نوع المحصول »)</span>
+              <span class="tag dis">5 cultures disjointes</span></li>
+          </ul>
+        </li>
+        <li><span class="node">ZoneAdministrative</span>
+          <ul>
+            <li><span class="node">Wilaya</span> <span class="note">(codeWilaya)</span></li>
+            <li><span class="node">Commune</span> <span class="tag dis">disjointes</span></li>
+          </ul>
+        </li>
+        <li><span class="node">Machine</span> <span class="tag dis">5 catégories disjointes</span>
+          <ul>
+            <li><span class="node">MoissonneuseBatteuse</span>, <span class="node">Tracteur</span>, <span class="node">RamasseusePresse</span>, <span class="node">Remorque</span>, <span class="node">Faucheuse</span></li>
+          </ul>
+        </li>
+        <li><span class="node">Organisme</span>
+          <ul>
+            <li><span class="node">CCLS</span>, <span class="node">AGRODRIVE</span> <span class="note">— traitent les demandes (CCLS ⊔ AGRODRIVE)</span></li>
+            <li><span class="node">DSA</span> <span class="tag dis">disjointes</span> <span class="note">— Direction des services agricoles : traite les déclarations</span></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <p class="note">Règles ∀ du diagramme cible :
+      <code>DemandeMoisson ⊑ ∀faitePar.(aCarteFellah = vrai)</code>,
+      <code>DeclarationProduction ⊑ ∀faitePar.(aCarteFellah = faux)</code>,
+      <code>DemandeMoisson ⊑ ∀traiteePar.(CCLS ⊔ AGRODRIVE)</code>,
+      <code>DeclarationProduction ⊑ ∀traiteePar.DSA</code>. Chaîne d'allocation :
+      <code>machineCompatibleSuggeree ⊑ concerneParcelle ∘ cultiveeEn ∘ compatibleAvec⁻</code>
+      (INFÉRÉES pour les demandes — souvent PLUSIEURS machines compatibles par culture ; les
+      déclarations n'en reçoivent pas — scénario 2). Le back-office admin ne montre QUE ces
+      machines compatibles : l'affectation définitive (<code>machineAffectee</code>) est une
+      <strong>décision de l'administrateur</strong> — il choisit UNE des machines suggérées ou
+      rejette le dossier avec motif ; assertée, jamais inférée par le raisonneur.
+    </section>
+
+  <section>
+    <h2>Relations (Object Properties)</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Propriété</th><th>Domaine</th><th>Valeur</th><th>Caractéristique</th><th>Inverse</th></tr></thead>
+      <tbody>
+        <tr><td><code>faitePar</code></td><td>OperationRecolte</td><td>Agriculteur</td><td><span class="tag func">Fonctionnelle</span> — règles ∀faitePar par canal</td><td><code>aFait</code></td></tr>
+        <tr><td><code>concerneParcelle</code></td><td>OperationRecolte</td><td>Parcelle</td><td><span class="tag func">Fonctionnelle</span></td><td><code>concerneePar</code></td></tr>
+        <tr><td><code>cultiveeEn</code></td><td>Parcelle</td><td>Culture</td><td><span class="tag func">Fonctionnelle</span></td><td><code>estCultiveeSur</code></td></tr>
+        <tr><td><code>situeeDans</code></td><td>Parcelle</td><td>Commune</td><td><span class="tag func">Fonctionnelle</span> — géographie du diagramme cible</td><td>—</td></tr>
+        <tr><td><code>dansWilaya</code></td><td>Commune</td><td>Wilaya</td><td><span class="tag func">Fonctionnelle</span></td><td>—</td></tr>
+        <tr><td><code>couvreWilaya</code></td><td>Organisme</td><td>Wilaya</td><td>couverture par wilaya (CCLS, AGRODRIVE, DSA)</td><td>—</td></tr>
+        <tr><td><code>traiteePar</code></td><td>OperationRecolte</td><td>Organisme</td><td><strong>INFÉRÉE</strong> par les règles R1/R2 (wilaya ← organisme du canal) — <code>∀traiteePar</code> = contrainte de cohérence</td><td>—</td></tr>
+        <tr><td><code>machineCompatibleSuggeree</code></td><td>OperationRecolte</td><td>Machine</td><td><strong>INFÉRÉES (souvent plusieurs)</strong> par le raisonneur (chaîne <code>concerneParcelle ∘ cultiveeEn ∘ compatibleAvec⁻</code>) — jamais saisies ; l'admin choisit parmi elles</td><td>—</td></tr>
+        <tr><td><code>machineAffectee</code></td><td>OperationRecolte</td><td>Machine</td><td>DÉCISION de l'administrateur — <strong>ASSERTÉE</strong> (back-office), jamais inférée ; choisie PARMI les machines compatibles suggérées (ou rejet avec motif)</td><td>—</td></tr>
+        <tr><td><code>compatibleAvec</code></td><td>Machine</td><td>Culture</td><td>table culture → machine adaptée</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Attributs (Data Properties)</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Propriété</th><th>Domaine</th><th>Type XSD</th><th>Caractéristique</th></tr></thead>
+      <tbody>
+        <tr><td><code>nom</code>, <code>prenom</code></td><td>Agriculteur</td><td>xsd:string</td><td><span class="tag func">Fonctionnelle</span> — champs du formulaire (اللقب / الاسم)</td></tr>
+        <tr><td><code>telephone</code></td><td>Agriculteur</td><td>xsd:string</td><td>optionnel (رقم الهاتف, مُستحسن)</td></tr>
+        <tr><td><code>aCarteFellah</code></td><td>Agriculteur</td><td>xsd:boolean</td><td><span class="tag func">Fonctionnelle [1..1]</span> — champ du diagramme cible, contraint par les règles ∀faitePar (SHACL)</td></tr>
+        <tr><td><code>superficieHa</code></td><td>OperationRecolte</td><td>xsd:decimal</td><td><span class="tag func">Fonctionnelle</span> — champ « المساحة المراد حصادها » (hectares)</td></tr>
+        <tr><td><code>stadeMaturite</code></td><td>OperationRecolte</td><td>xsd:string</td><td><span class="tag func">Fonctionnelle [1..1]</span> — « مرحلة نضج الحبوب » : laiteux, pateux, complet, pretRecolte (SHACL) — DEUX formulaires depuis la révision 05/12</td></tr>
+        <tr><td><code>quantiteEstimeeQx</code></td><td>OperationRecolte</td><td>xsd:decimal</td><td><span class="tag func">Fonctionnelle</span> [1..1] — « الكمية المقدرة » (quintaux) : les DEUX formulaires la collectent (révision 07/12)</td></tr>
+        <tr><td><code>carteRevoquee</code></td><td>Carte</td><td>xsd:boolean</td><td><span class="tag func">Fonctionnelle</span> — révocation du titre par l'admin (révision 05/12) : typée <code>CarteRevoquee</code>, numéro refusé au formulaire n°1</td></tr>
+        <tr><td><code>declarationConvertie</code></td><td>OperationRecolte</td><td>xsd:boolean</td><td><span class="tag func">Fonctionnelle</span> — marqueur « déclaration convertie en demande » (carte attribuée au déclarant, révision 05/12)</td></tr>
+        <tr><td><code>latitude</code>, <code>longitude</code></td><td>Parcelle</td><td>xsd:decimal</td><td><span class="tag func">Fonctionnelles [1..1]</span> — géolocalisation OBLIGATOIRE (SHACL ParcelleShape)</td></tr>
+        <tr><td><code>dateOperation</code></td><td>OperationRecolte</td><td>xsd:date</td><td><span class="tag func">Fonctionnelle</span></td></tr>
+        <tr><td><code>referenceSuivi</code></td><td>OperationRecolte</td><td>xsd:string</td><td><span class="tag func">Fonctionnelle</span> — إشارة مرجعية</td></tr>
+        <tr><td><code>statutTraitement</code></td><td>OperationRecolte</td><td>xsd:string</td><td><span class="tag func">Fonctionnelle</span> — en attente / en cours / traitée / rejetée (SHACL)</td></tr>
+        <tr><td><code>nomZone</code>, <code>codeWilaya</code>, <code>nomMachine</code>, <code>nomOrganisme</code></td><td>zones / Machine / Organisme</td><td>xsd:string / integer</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Correspondances externes (AGROVOC · Wikidata · DBpedia)</h2>
+    <p>L'ontologie est alignée sur des ressources externes du Web sémantique afin d'être
+    <strong>interopérable</strong> avec les données ouvertes du domaine agricole. Chaque URI
+    distante a été <strong>vérifiée le 30/11/2026</strong> par interrogation directe des sources
+    officielles (endpoint SPARQL <code>agrovoc.fao.org</code>, API + endpoint <code>query.wikidata.org</code>,
+    endpoint <code>dbpedia.org</code>) : existence, libellés fr/en et portée du concept.
+    La méthode, l'inventaire complet et les candidats <strong>rejetés</strong> (pièges documentés :
+    l'album de Neil Young pour « Harvest », le ciment pour AGROVOC c_1426, la bande-annonce pour
+    « Trailer »…) sont décrits dans <a href="CORRESPONDANCES-EXTERNES.md"><code>CORRESPONDANCES-EXTERNES.md</code></a>.</p>
+
+    <div class="filtres">
+      <label for="filtre-type">Type :</label>
+      <select id="filtre-type">
+        <option value="">tous</option>
+        <option value="exact">skos:exactMatch</option>
+        <option value="close">skos:closeMatch</option>
+        <option value="rel">skos:related</option>
+        <option value="same">owl:sameAs</option>
+        <option value="see">rdfs:seeAlso</option>
+      </select>
+      <label for="filtre-src">Source :</label>
+      <select id="filtre-src">
+        <option value="">toutes</option>
+        <option value="agrovoc">AGROVOC (FAO)</option>
+        <option value="wikidata">Wikidata</option>
+        <option value="dbpedia">DBpedia</option>
+      </select>
+      <span class="note" id="nb-corresp"></span>
+    </div>
+
+    <div class="table-wrap">
+    <table id="table-corresp">
+      <thead><tr><th>Concept local</th><th>Type de correspondance</th><th>Ressource externe (URI vérifiée)</th></tr></thead>
+      <tbody>
+        <tr data-src="dbpedia"><td><code>rec:BleDur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Durum" target="_blank" rel="noopener">dbpedia:Durum</a> — blé dur</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:BleTendre</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Bread_wheat" target="_blank" rel="noopener">dbpedia:Bread_wheat</a> — blé tendre</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Orge</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Barley" target="_blank" rel="noopener">dbpedia:Barley</a> — orge</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Avoine</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Oat" target="_blank" rel="noopener">dbpedia:Oat</a> — avoine</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Triticale</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Triticale" target="_blank" rel="noopener">dbpedia:Triticale</a> — triticale</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:MoissonneuseBatteuse</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Combine_harvester" target="_blank" rel="noopener">dbpedia:Combine_harvester</a> — moissonneuse-batteuse</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Tracteur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Tractor" target="_blank" rel="noopener">dbpedia:Tractor</a> — tracteur</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:RamasseusePresse</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Baler" target="_blank" rel="noopener">dbpedia:Baler</a> — ramasseuse-presse</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Remorque</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://dbpedia.org/resource/Trailer_(vehicle)" target="_blank" rel="noopener">dbpedia:Trailer_(vehicle)</a> — remorque (l'article <code>Trailer</code> seul est le film !)</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:BleDur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_11456" target="_blank" rel="noopener">agrovoc:c_11456</a> — hard wheat / blé dur</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:BleTendre</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_14386" target="_blank" rel="noopener">agrovoc:c_14386</a> — soft wheat / blé tendre</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Orge</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_823" target="_blank" rel="noopener">agrovoc:c_823</a> — barley / orge</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Avoine</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_5287" target="_blank" rel="noopener">agrovoc:c_5287</a> — oats / avoine</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Agriculteur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_2805" target="_blank" rel="noopener">agrovoc:c_2805</a> — farmers / agriculteur</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Parcelle</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_fdfbb37f" target="_blank" rel="noopener">agrovoc:c_fdfbb37f</a> — parcels / parcelle</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:MoissonneuseBatteuse</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_1775" target="_blank" rel="noopener">agrovoc:c_1775</a> — combine harvesters / moissonneuse batteuse</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Tracteur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_7847" target="_blank" rel="noopener">agrovoc:c_7847</a> — tractors / tracteur</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:RamasseusePresse</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_793" target="_blank" rel="noopener">agrovoc:c_793</a> — balers / ramasseuse presse</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Remorque</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_7860" target="_blank" rel="noopener">agrovoc:c_7860</a> — trailers / remorque</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Faucheuse</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_4963" target="_blank" rel="noopener">agrovoc:c_4963</a> — mowers / faucheuse</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:OperationRecolte</code></td><td><span class="tag close">skos:closeMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_3500" target="_blank" rel="noopener">agrovoc:c_3500</a> — harvesting / récolte (le processus ≈, pas le dossier administratif)</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Culture</code></td><td><span class="tag close">skos:closeMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_1972" target="_blank" rel="noopener">agrovoc:c_1972</a> — crops / plante de culture (≈ la culture-en-cours)</td></tr>
+        <tr data-src="agrovoc"><td><code>rec:Commune</code></td><td><span class="tag close">skos:closeMatch</span></td><td><a class="ext" href="http://aims.fao.org/aos/agrovoc/c_1786" target="_blank" rel="noopener">agrovoc:c_1786</a> — communes (générique ≈ commune algérienne)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Wilaya</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q240601" target="_blank" rel="noopener">wd:Q240601</a> — wilaya d'Algérie</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Agriculteur</code></td><td><span class="tag exact">skos:exactMatch</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q131512" target="_blank" rel="noopener">wd:Q131512</a> — agriculteur ou agricultrice (farmer)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Culture</code></td><td><span class="tag close">skos:closeMatch</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q235352" target="_blank" rel="noopener">wd:Q235352</a> — crop (plante cultivée ≈ culture-en-cours)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Parcelle</code></td><td><span class="tag close">skos:closeMatch</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q683595" target="_blank" rel="noopener">wd:Q683595</a> — land parcel (parcelle cadastrale ≈ parcelle agricole)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:OperationRecolte</code></td><td><span class="tag rel">skos:related</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q213753" target="_blank" rel="noopener">wd:Q213753</a> — récolte (process of gathering mature crops)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Batna</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q215452" target="_blank" rel="noopener">wd:Q215452</a> — wilaya de Batna (P31 = Q240601 vérifié)</td></tr>
+        <tr data-src="wikidata"><td><code>rec:BordjBouArreridj</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q266411" target="_blank" rel="noopener">wd:Q266411</a> — Bordj Bou Arreridj</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Constantine</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q232043" target="_blank" rel="noopener">wd:Q232043</a> — Constantine</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Guelma</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q235727" target="_blank" rel="noopener">wd:Q235727</a> — Guelma</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Khenchela</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q213950" target="_blank" rel="noopener">wd:Q213950</a> — Khenchela</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Mila</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q235723" target="_blank" rel="noopener">wd:Q235723</a> — Mila</td></tr>
+        <tr data-src="wikidata"><td><code>rec:OumElBouaghi</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q235705" target="_blank" rel="noopener">wd:Q235705</a> — Oum El Bouaghi</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Setif</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q237164" target="_blank" rel="noopener">wd:Q237164</a> — Sétif</td></tr>
+        <tr data-src="wikidata"><td><code>rec:SoukAhras</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q236772" target="_blank" rel="noopener">wd:Q236772</a> — Souk Ahras</td></tr>
+        <tr data-src="wikidata"><td><code>rec:Tebessa</code> <span class="note">(individu)</span></td><td><span class="tag same">owl:sameAs</span></td><td><a class="ext" href="http://www.wikidata.org/entity/Q267224" target="_blank" rel="noopener">wd:Q267224</a> — Tébessa</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:OperationRecolte</code></td><td><span class="tag see">rdfs:seeAlso</span></td><td><a class="ext" href="http://dbpedia.org/resource/Harvest" target="_blank" rel="noopener">dbpedia:Harvest</a> — documentaire (≠ correspondance)</td></tr>
+        <tr data-src="dbpedia"><td><code>rec:Wilaya</code></td><td><span class="tag see">rdfs:seeAlso</span></td><td><a class="ext" href="http://dbpedia.org/resource/Provinces_of_Algeria" target="_blank" rel="noopener">dbpedia:Provinces_of_Algeria</a> — documentaire</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Politique d'alignement (résumé)</h3>
+    <ul>
+      <li><span class="tag exact">skos:exactMatch</span> — même extension dans le contexte du vocabulaire
+        distant (les 5 céréales hors AGROVOC/Triticale, les 5 machines, <code>Agriculteur</code>,
+        <code>Parcelle</code>, <code>Wilaya</code>) ;</li>
+      <li><span class="tag close">skos:closeMatch</span> — concepts proches <em>sans</em> équivalence stricte :
+        le <em>processus</em> de récolte ≠ notre <em>dossier</em>, la <em>plante de culture</em> ≠ notre
+        <em>culture-en-cours</em>, la commune générique ≠ la commune algérienne ;</li>
+      <li><span class="tag same">owl:sameAs</span> — <strong>uniquement</strong> des individus représentant
+        exactement la même entité (les 10 wilayas, <code>P31</code> vérifié côté Wikidata) ;</li>
+      <li><span class="tag see">rdfs:seeAlso</span> — ressource documentaire complémentaire, sans affirmation d'équivalence ;</li>
+      <li><code>owl:equivalentClass</code> — <strong>jamais utilisé</strong> : aucune classe externe n'a
+        exactement la même extension <em>et</em> la même signification que nos classes OWL.</li>
+    </ul>
+    <p class="note">Volontairement non alignés : <code>Carte</code> (titre administratif algérien),
+    <code>CCLS</code>, <code>AGRODRIVE</code>, <code>DSA</code> (institutions locales), les deux
+    formulaires — aucune ressource externe ne dénote réellement ces concepts, et une
+    correspondance approximative dégraderait l'interopérabilité au lieu de l'améliorer.</p>
+  </section>
+
+  <section>
+    <h2>Schémas (visualisation Graphviz)</h2>
+    <p>Cinq schémas générés automatiquement par <code>visualize.py</code> (Graphviz) dans le dossier
+    <code>sortie/</code> : sources <code>.dot</code> + rendus <code>.png</code> et <code>.svg</code>.
+    Ils constituent les Figures 1–5 du rapport METHONTOLOGY.</p>
+
+    <figure style="margin:1rem 0">
+      <img src="sortie/01_hierarchie_classes.svg" alt="Hiérarchie des classes"
+           style="max-width:100%;height:auto;border:1px solid #d7dce3;border-radius:6px">
+      <figcaption style="font-size:.85rem;color:#555;margin:.3rem 0 1.4rem">
+        <strong>Figure 1.</strong> Hiérarchie des classes (<code>subClassOf</code>) — concepts définis
+        (≡) en orange, disjonctions (⊥) en pointillé rouge.</figcaption>
+    </figure>
+
+    <figure style="margin:1rem 0">
+      <img src="sortie/02_tbox_relations.svg" alt="ObjectProperties"
+           style="max-width:100%;height:auto;border:1px solid #d7dce3;border-radius:6px">
+      <figcaption style="font-size:.85rem;color:#555;margin:.3rem 0 1.4rem">
+        <strong>Figure 2.</strong> ObjectProperties (domaine → range) — [F] fonctionnelle,
+        [T] transitive, inv: inverse ; domaine union de <code>localiseDans</code>.</figcaption>
+    </figure>
+
+    <figure style="margin:1rem 0">
+      <img src="sortie/03_abox_faits.svg" alt="ABox : individus et faits"
+           style="max-width:100%;height:auto;border:1px solid #d7dce3;border-radius:6px">
+      <figcaption style="font-size:.85rem;color:#555;margin:.3rem 0 1.4rem">
+        <strong>Figure 3.</strong> ABox : individus (ellipses), <code>rdf:type</code> (pointillé),
+        relations (bleu), littéraux (notes).</figcaption>
+    </figure>
+
+    <figure style="margin:1rem 0">
+      <img src="sortie/04_raisonneur_inferences.svg" alt="Inférences du raisonneur"
+           style="max-width:100%;height:auto;border:1px solid #d7dce3;border-radius:6px">
+      <figcaption style="font-size:.85rem;color:#555;margin:.3rem 0 1.4rem">
+        <strong>Figure 4.</strong> Inférences owlrl : arêtes inférées (vert pointillé) absentes de
+        l'asserté — classification, transitivité, relation inverse.</figcaption>
+    </figure>
+
+    <figure style="margin:1rem 0">
+      <img src="sortie/05_raisonneur_conflit.svg" alt="Scénario de conflit T2"
+           style="max-width:100%;height:auto;border:1px solid #d7dce3;border-radius:6px">
+      <figcaption style="font-size:.85rem;color:#555;margin:.3rem 0 1.4rem">
+        <strong>Figure 5.</strong> Scénario T2 : le titre contient le booléen calculé
+        (<code>ASK conflit = True</code>) — ABox INCONSISTANTE.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Guide d'utilisation pour applications tierces</h2>
+    <h3>1. Préfixe</h3>
+    <pre><code>PREFIX rec: &lt;https://amayas67.github.io/ontologie-recolte/recolte#&gt;
+PREFIX rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt;
+PREFIX skos: &lt;http://www.w3.org/2004/02/skos/core#&gt;</code></pre>
+
+    <h3>2. Exemple — demandes directes (machine et wilaya inférées)</h3>
+    <pre><code>SELECT ?demande ?agriculteur ?wilaya ?surface WHERE {
+  ?demande a rec:DemandeMoisson ; rec:machineCompatibleSuggeree ?m .
+  ?m a rec:MoissonneuseBatteuse .
+  ?demande rec:faitePar ?a . ?a rec:nom ?agriculteur .
+  ?demande rec:superficieHa ?surface .
+  ?demande rec:concerneParcelle ?p . ?p rec:situeeDans ?c . ?c rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+}</code></pre>
+
+    <h3>3. Interroger l'endpoint SPARQL (HTTP)</h3>
+    <p>L'endpoint local (<code>python endpoint.py</code> → <code>http://127.0.0.1:5000</code>) expose :</p>
+    <ul>
+      <li><code>GET/POST /sparql?query=...</code> — résultat JSON simplifié (<code>{vars, rows}</code> / <code>{boolean}</code>), gère <code>SELECT</code> et <code>ASK</code>.</li>
+      <li><code>GET /</code> — page HTML de démonstration (zone de requête + tableau de résultats).</li>
+    </ul>
+    <pre><code>curl -X POST http://127.0.0.1:5000/sparql \
+  --data-urlencode "query=PREFIX rec: &lt;...recolte#&gt; SELECT * WHERE { ?s ?p ?o } LIMIT 5"</code></pre>
+    <p class="note">D'autres requêtes prêtes à l'emploi (Q1–Q52, dont Q7 « machines inférées »,
+      Q33–Q36 « correspondances externes » avec requêtes fédérées AGROVOC/Wikidata, et les
+      16 nouvelles de la révision du 05/12 : <strong>Q37 machines disponibles</strong>,
+      <strong>Q38 machine affectée par personne</strong>, <strong>Q39/Q40 agriculteurs
+      sans/avec carte</strong>, Q41–Q51 workflow du parc, Q52 garde du canon) se
+      trouvent dans le dossier <code>queries/</code> du dépôt — et sont cliquables
+      dans la console du serveur.</p>
+  </section>
+
+  <section>
+    <h2>Limites (documentées honnêtement)</h2>
+    <ul>
+      <li><strong>Publication</strong> : GitHub Pages sert des fichiers statiques — il n'y a pas de
+        négociation de contenu 303 « vraie » Linked Data ; l'endpoint SPARQL est local (Flask).</li>
+      <li><strong>Raisonnement</strong> : <code>owlrl</code> implémente OWL 2 RL (un sous-ensemble
+        d'OWL 2 DL). La validation DL complète de référence se fait dans Protégé avec HermiT.
+        L'inconsistance n'est pas levée en exception : elle est détectée par une requête <code>ASK</code>.</li>
+      <li><strong>Hypothèse du monde ouvert</strong> : l'absence d'information n'est pas une information
+        d'absence.</li>
+      <li><strong>Compatibilité flotte</strong> : la table <code>compatibleAvec</code> est instance-level
+        (machine ↔ individu de culture), seule forme exprimable en OWL 2 RL ; la SUGGESTION
+        (<code>machineCompatibleSuggeree</code>) reste une inférence pure — aucune n'est assertée
+        dans l'ABox ; l'AFFECTATION (<code>machineAffectee</code>) est une décision humaine,
+        assertée par l'administrateur.</li>
+      <li><strong>Périmètre</strong> : ni stockage, ni prix, ni météo, ni transformation industrielle
+        des grains ne sont modélisés.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Ontologie « Récolte » — M2 SII, Ontologies et Web Sémantique — Aziz AMAYAS &amp; Hamza MELISSA — 2026
+</footer>
+<script>
+(function () {
+  var ft = document.getElementById("filtre-type"),
+      fs = document.getElementById("filtre-src"),
+      tbody = document.querySelector("#table-corresp tbody"),
+      nb = document.getElementById("nb-corresp");
+  function appliquer() {
+    var t = ft.value, s = fs.value, vis = 0;
+    var rows = tbody.getElementsByTagName("tr");
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var okType = !t || tr.querySelector(".tag." + t);
+      var okSrc = !s || tr.getAttribute("data-src") === s;
+      var ok = okType && okSrc;
+      tr.classList.toggle("cache", !ok);
+      if (ok) vis++;
+    }
+    nb.textContent = vis + " correspondance(s) affichée(s) — 40 vérifiées au total (30/11/2026)";
+  }
+  if (ft && fs) { ft.addEventListener("change", appliquer);
+                  fs.addEventListener("change", appliquer); appliquer(); }
+})();
+</script>
+</body>
+</html>

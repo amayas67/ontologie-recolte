@@ -1,0 +1,8 @@
+# Q25 — Répartition des 30 agriculteurs selon la carte fellah (GROUP BY booléen)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?carte (COUNT(?a) AS ?nbAgriculteurs)
+WHERE {
+  ?a a rec:Agriculteur ; rec:aCarteFellah ?carte .
+}
+GROUP BY ?carte
+ORDER BY DESC(?carte)

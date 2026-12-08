@@ -1,0 +1,11 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q9 — Charge de travail par organisme : nombre de dossiers et surface
+# totale à moissonner (agrégation sur traiteePar).
+SELECT ?organisme (COUNT(?op) AS ?nbDossiers) (SUM(?sup) AS ?surfaceTotale) WHERE {
+  ?op rec:traiteePar ?o ; rec:superficieHa ?sup .
+  ?o rec:nomOrganisme ?organisme .
+} GROUP BY ?organisme ORDER BY DESC(?nbDossiers)

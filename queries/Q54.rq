@@ -1,0 +1,25 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q54 — ONTOLOGIES EXTERNES MULTI-SOURCES : « carte d'identité LOD » des
+# concepts métier alignés — pour chaque classe de culture ET de machine,
+# SES correspondances AGROVOC (FAO) et DBpedia (skos:exactMatch/closeMatch,
+# URIs vérifiées le 30/11/2026 — méthode : CORRESPONDANCES-EXTERNES.md §2).
+# Le local reste maître : les alignements ne créent aucune classe, ils
+# documentent l'ancrage LOD de chaque concept.
+# Attendu : ~20 lignes (11 cultures×sources + machines alignées).
+SELECT ?classe ?libelle ?source ?type ?correspondance WHERE {
+  ?classe a owl:Class ;
+          rdfs:label ?libelle .
+  FILTER(LANG(?libelle) = "fr")
+  { ?classe ?type ?correspondance .
+    FILTER(?type IN (skos:exactMatch, skos:closeMatch))
+    BIND(IF(STRSTARTS(STR(?correspondance), "http://aims.fao.org/aos/agrovoc/"),
+            "AGROVOC (FAO)",
+            IF(STRSTARTS(STR(?correspondance), "http://dbpedia.org/resource/"),
+               "DBpedia", "Wikidata")) AS ?source)
+  }
+  FILTER EXISTS { [] a ?classe }        # seulement les classes INSTANCIÉES
+}
+ORDER BY ?source ?classe

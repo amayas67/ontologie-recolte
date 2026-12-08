@@ -1,0 +1,27 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Q39 — AGRICULTEURS SANS CARTE FELLAH (individus non-titulaires, canal n°2
+# « التصريح بالإنتاج ») : double contrôle cohérence — aCarteFellah = faux
+# (champ du diagramme cible) ET aucun possedeCarte (garde du T2f : un
+# non-titulaire ne peut pas porter de titre). Pour chacun : téléphone, nombre
+# de déclarations déposées et quantité totale déclarée (SUM des quintaux).
+# Les OPTIONAL gardent les non-titulaires sans démarche (0 déclaration).
+SELECT ?agriculteur ?telephone (COUNT(DISTINCT ?declaration) AS ?nbDeclarations)
+       (COALESCE(SUM(?quantite), 0) AS ?quantiteTotaleQx)
+WHERE {
+  ?a a rec:Agriculteur ;
+     rec:nom ?nom ;
+     rec:prenom ?prenom ;
+     rec:aCarteFellah "false"^^xsd:boolean .
+  FILTER NOT EXISTS { ?a rec:possedeCarte ?carte }
+  OPTIONAL { ?a rec:telephone ?telephone }
+  OPTIONAL {
+    ?declaration a rec:DeclarationProduction ;
+                 rec:faitePar ?a ;
+                 rec:quantiteEstimeeQx ?quantite .
+  }
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+}
+GROUP BY ?agriculteur ?telephone
+ORDER BY DESC(?nbDeclarations) ?agriculteur

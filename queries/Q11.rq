@@ -1,0 +1,10 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q11 — Demandes par stade de maturité du grain (les 4 valeurs du menu
+# واقعي : laiteux, pateux, complet, pretRecolte).
+SELECT ?stade (COUNT(?d) AS ?nbDemandes) (SUM(?sup) AS ?surface) WHERE {
+  ?d a rec:DemandeMoisson ; rec:stadeMaturite ?stade ; rec:superficieHa ?sup .
+} GROUP BY ?stade

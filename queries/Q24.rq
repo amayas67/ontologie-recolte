@@ -1,0 +1,9 @@
+# Q24 — Flotte : nombre de cultures compatibles par moissonneuse (COUNT DISTINCT)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?machine (COUNT(DISTINCT ?cult) AS ?nbCultures) (COUNT(?op) AS ?suggestions)
+WHERE {
+  ?m a rec:MoissonneuseBatteuse ; rec:nomMachine ?machine ; rec:compatibleAvec ?cult .
+  OPTIONAL { ?op rec:machineCompatibleSuggeree ?m }
+}
+GROUP BY ?m ?machine
+ORDER BY DESC(?nbCultures) ?machine

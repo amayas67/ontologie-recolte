@@ -1,0 +1,22 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q38 — MACHINE AFFECTÉE PAR PERSONNE : pour chaque agriculteur, la machine
+# DÉCISION de l'administrateur (rec:machineAffectee — ASSERTÉE par le
+# back-office /admin/decision, JAMAIS inférée) sur ses demandes de moisson,
+# avec la référence de suivi (إشارة مرجعية), le statut du dossier et la date.
+# Seules les demandes DÉCIDÉES apparaissent (« en attente »/« en cours » =
+# pas encore de décision) ; les déclarations (canal n°2) ne reçoivent
+# jamais de machine.
+SELECT ?agriculteur ?machine ?reference ?statut ?date
+WHERE {
+  ?d a rec:DemandeMoisson ;
+     rec:faitePar ?a ;
+     rec:machineAffectee ?m ;
+     rec:referenceSuivi ?reference ;
+     rec:statutTraitement ?statut ;
+     rec:dateOperation ?date .
+  ?a rec:nom ?nom ; rec:prenom ?prenom .
+  ?m rec:nomMachine ?machine .
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+}
+ORDER BY ?agriculteur ?reference

@@ -1,0 +1,12 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q5 — Requête FÉDÉRÉE Wikidata : libellé français de la « récolte » (Q213753).
+SELECT ?libelle WHERE {
+  SERVICE <https://query.wikidata.org/sparql> {
+    <http://www.wikidata.org/entity/Q213753> rdfs:label ?libelle .
+    FILTER(LANG(?libelle) = "fr")
+  }
+}

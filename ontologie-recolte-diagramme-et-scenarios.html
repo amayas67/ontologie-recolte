@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ontologie Récolte — Diagramme de classes et scénarios</title>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ontologie Récolte — Diagramme de classes et scénarios</title>
+<style>
+/* ====== Ontologie « Récolte » — diagramme de classes & scénarios ====== */
+:root{--bg:#eef1ea;--ink:#152e26;--mute:#546b61;--line:#ccd6c7;--line-strong:#aebfab;
+  --gold:#b9830b;--panel:#e9efe2;--card:#ffffff;
+  --green:#1e8449;--green-deep:#145c35;--green-tint:rgba(30,132,73,.09);--gold-tint:rgba(185,131,11,.10);
+  --code-bg:#f3f6ef;--shadow-s:0 1px 2px rgba(21,46,38,.05);
+  --shadow-m:0 1px 2px rgba(21,46,38,.06),0 10px 26px -14px rgba(21,46,38,.35);--radius:12px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1613;--ink:#e4ece6;--mute:#9ab0a7;--line:#2b3e37;--line-strong:#41584d;
+  --gold:#e0b341;--panel:#1c2a24;--card:#152019;
+  --green:#2fb56b;--green-deep:#8fdcac;--green-tint:rgba(47,181,107,.14);--gold-tint:rgba(224,179,65,.14);
+  --code-bg:#0d1611;--shadow-s:0 1px 2px rgba(0,0,0,.5);
+  --shadow-m:0 1px 2px rgba(0,0,0,.55),0 12px 30px -14px rgba(0,0,0,.7);color-scheme:dark}}
+*{box-sizing:border-box}
+::selection{background:rgba(185,131,11,.28)}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1180px;margin:auto;padding:0 24px}
+
+/* ---------- bandeau d'en-tête ---------- */
+header{position:relative;padding:15px 0 13px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel),rgba(0,0,0,0) 140%)}
+header::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green) 0%,var(--green) 55%,var(--gold) 100%)}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crest{flex:0 0 auto;width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--green) 0%,var(--green-deep) 100%);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-m)}
+.hd-kicker{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+h1{font:700 clamp(19px,2.4vw,25px)/1.2 Georgia,"Times New Roman",serif;margin:0}
+.hd-sub{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+.hd-badges{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;font-weight:600;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.chip b{color:var(--ink);font-weight:800}
+.chip.acc{color:var(--green-deep);border-color:var(--green);background:var(--green-tint)}
+
+/* ---------- sections ---------- */
+main{padding-bottom:8px}
+h2{font:700 1.3rem Georgia,"Times New Roman",serif;margin:34px 0 4px;color:var(--green-deep);position:relative;padding-bottom:8px}
+h2::after{content:"";position:absolute;left:0;bottom:0;width:46px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--gold))}
+p.lead{margin:0 0 16px;color:var(--mute);font-size:.92rem}
+
+/* ---------- cartes & feuilles de diagramme ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-s)}
+.scroll{overflow-x:auto;background-color:#fff;background-image:radial-gradient(rgba(21,46,38,.09) 1px,rgba(0,0,0,0) 1.4px);background-size:24px 24px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.scroll::-webkit-scrollbar{height:10px}
+.scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:9px}
+.leg{display:flex;flex-wrap:wrap;gap:7px 8px;font-size:.82rem;margin:14px 0 0;color:var(--mute)}
+.leg span{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.leg u{text-decoration:none;display:inline-block;width:22px;border-top:2px solid}
+
+/* ---------- scénarios ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.grid>.card{min-width:0}
+h3{font:700 1.02rem Georgia,"Times New Roman",serif;margin:2px 0 14px;color:var(--ink)}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.04em;padding:3px 11px;border-radius:999px;color:#fff;margin-right:8px;box-shadow:var(--shadow-s);vertical-align:2px}
+.steps{list-style:none;counter-reset:s;padding:0;margin:14px 0 18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0;padding-top:2px}
+.steps li:before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:700;box-shadow:var(--shadow-s)}
+.steps b{font-size:.95rem}
+.steps span{font-size:.9rem;color:var(--mute)}
+code{background:var(--code-bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.85em;color:var(--green-deep)}
+
+/* ---------- pied de page & adaptation ---------- */
+footer{color:var(--mute);font-size:.8rem;padding:22px 0 40px;border-top:1px dashed var(--line-strong);margin-top:26px}
+@media (max-width:640px){.wrap{padding:0 14px}.card{padding:14px}.hd-badges{margin-left:0}.hd{gap:10px}}
+@media print{header::before{display:none}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style></head><body><body>
+<header><div class="wrap hd"><div class="crest" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5.2 14 3.5 16.8 3.5 16.8 6.3 14.8 8 12 8Z"/><path d="M12 8C12 5.2 10 3.5 7.2 3.5 7.2 6.3 9.2 8 12 8Z"/><path d="M12 12c0-2.8 2-4.5 4.8-4.5 0 2.8-2 4.5-4.8 4.5Z"/><path d="M12 12c0-2.8-2-4.5-4.8-4.5 0 2.8 2 4.5 4.8 4.5Z"/><path d="M12 16c0-2.8 2-4.5 4.8-4.5 0 2.8-2 4.5-4.8 4.5Z"/><path d="M12 16c0-2.8-2-4.5-4.8-4.5 0 2.8 2 4.5 4.8 4.5Z"/></svg></div><div class="hd-title"><div class="hd-kicker">M2 SII — Ontologies &amp; Web sémantique · Aziz AMAYAS · Hamza MELISSA</div><h1>Ontologie « Récolte » — hassad.dz</h1><p class="hd-sub">Diagramme de classes et scénarios d’utilisation</p></div><div class="hd-badges"><span class="chip"><b>3</b> diagrammes</span><span class="chip"><b>2</b> scénarios</span></div></div></header>
+<main class="wrap">
+<h2>1. Diagramme de classes</h2><p class="lead">Les classes sont colorées par domaine ; les flèches pleines creuses indiquent les sous-classes.</p>
+<div class="card"><div class="scroll"><svg style="width:100%;height:auto;min-width:1500px" viewBox="0 0 2051.5 904.0" xmlns="http://www.w3.org/2000/svg">
+<g class="edge"><title>Com→Wil</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M685.3,726.5 C711.1,726.5 746.5,726.5 777.1,726.5"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="787.2,726.5 778.2,730.3 780.7,726.5 778.2,722.7"/>
+</g>
+<g class="edge"><title>Com→Zone</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M663.4,748.1 C677.6,768.5 699.8,800.2 717.4,825.5"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="723.2,833.8 712.4,827.9 721.4,821.6"/>
+</g>
+<g class="edge"><title>Wil→Zone</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M820.0,758.7 C806.0,778.6 787.7,804.5 772.7,825.7"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="766.9,833.9 768.8,821.8 777.8,828.1"/>
+</g>
+<g class="edge"><title>Op→Agr</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M696.0,414.2 C690.0,417.7 684.0,421.0 678.0,424.0 C640.8,442.7 625.7,433.5 589.0,453.0 C567.0,464.7 544.9,480.2 525.2,495.5"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="517.3,501.8 522.0,493.2 522.4,497.8 526.7,499.2"/>
+</g>
+<g class="edge"><title>Op→Par</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M721.4,424.1 C714.9,433.5 709.0,443.2 704.0,453.0 C695.3,470.1 689.4,490.3 685.4,508.2"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="683.3,518.2 681.4,508.6 684.7,511.8 688.9,510.2"/>
+</g>
+<g class="edge"><title>Op→Org</title><path fill="none" stroke="#8a4b00" stroke-width="1.2" stroke-dasharray="5,2" d="M695.9,415.9 C690.0,418.9 684.0,421.6 678.0,424.0 C589.2,459.1 557.5,428.9 465.0,453.0 C407.2,468.0 393.3,475.2 340.0,502.0 C330.1,507.0 319.9,512.7 310.1,518.6"/>
+<polygon fill="#8a4b00" stroke="#8a4b00" stroke-width="1" points="301.3,524.0 307.0,516.0 306.9,520.6 311.0,522.5"/>
+</g>
+<g class="edge"><title>Op→Mac</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M866.4,424.1 C886.0,446.7 905.7,466.6 919.0,473.0 C1027.7,525.3 1344.7,470.0 1461.0,502.0 C1471.9,505.0 1482.9,509.3 1493.4,514.1"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1502.6,518.5 1492.8,518.0 1496.7,515.7 1496.1,511.2"/>
+</g>
+<g class="edge"><title>Op→Mac</title><path fill="none" stroke="#8a4b00" stroke-width="1.2" stroke-dasharray="5,2" d="M902.0,361.1 C972.8,379.6 1067.3,409.7 1143.0,453.0 C1154.8,459.7 1153.6,467.6 1166.0,473.0 C1287.0,525.1 1334.8,464.2 1461.0,502.0 C1471.4,505.1 1481.9,509.3 1492.1,514.0"/>
+<polygon fill="#8a4b00" stroke="#8a4b00" stroke-width="1" points="1501.4,518.4 1491.6,518.0 1495.5,515.6 1494.9,511.1"/>
+</g>
+<g class="edge"><title>Dem→Op</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M393.6,43.3 C466.3,54.2 566.8,77.7 641.0,128.0 C683.7,156.9 719.6,201.1 746.4,241.4"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="751.9,249.9 741.3,243.7 750.5,237.7"/>
+</g>
+<g class="edge"><title>Dem→Agr</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M294.6,60.2 C282.4,126.1 258.8,302.1 325.0,424.0 C335.3,443.0 347.9,438.6 364.0,453.0 C378.1,465.6 392.3,480.1 405.4,494.1"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="412.4,501.8 403.6,497.8 408.0,497.0 409.1,492.6"/>
+</g>
+<g class="edge"><title>Dem→U</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M259.1,60.0 C248.5,68.3 237.9,78.1 230.0,89.0 C220.5,102.0 214.4,119.3 210.7,132.7"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="208.2,142.5 206.7,132.9 209.8,136.2 214.1,134.7"/>
+</g>
+<g class="edge"><title>Dec→Op</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M575.6,182.1 C604.4,200.8 643.8,226.6 678.0,250.0 C681.1,252.1 684.3,254.3 687.4,256.5"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="695.9,262.3 683.7,260.6 690.0,251.5"/>
+</g>
+<g class="edge"><title>Dec→Agr</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M532.8,182.1 C528.4,230.3 517.3,336.4 498.0,424.0 C493.0,446.6 486.1,470.9 479.4,492.3"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="476.3,502.0 475.4,492.2 478.3,495.8 482.6,494.5"/>
+</g>
+<g class="edge"><title>Dec→Dsa</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M494.8,182.0 C484.1,190.3 473.3,200.2 465.0,211.0 C444.6,237.7 430.4,273.5 421.9,300.0"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="418.9,309.6 418.0,299.9 420.9,303.4 425.2,302.1"/>
+</g>
+<g class="edge"><title>Agr→Car</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M385.2,610.1 C358.3,629.8 327.7,652.1 300.6,671.8"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="292.4,677.8 297.4,669.5 297.6,674.0 301.9,675.6"/>
+</g>
+<g class="edge"><title>CarRev→Car</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M117.3,577.7 C134.2,600.4 162.1,638.0 185.5,669.5"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="191.6,677.8 180.7,672.2 189.5,665.7"/>
+</g>
+<g class="edge"><title>Par→Com</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M662.0,593.8 C656.7,607.7 651.6,623.8 649.0,639.0 C645.9,657.2 645.8,677.9 646.5,694.5"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="647.0,704.7 642.7,695.9 646.7,698.2 650.3,695.5"/>
+</g>
+<g class="edge"><title>Par→Cul</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M735.7,593.6 C767.1,612.3 807.1,634.1 845.0,649.0 C929.5,682.3 1033.1,704.7 1094.9,716.2"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1104.9,718.1 1095.4,720.2 1098.5,716.9 1096.7,712.7"/>
+</g>
+<g class="edge"><title>C0→Cul</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M921.3,577.5 C932.8,587.7 947.3,600.0 961.0,610.0 C967.8,614.9 1053.4,667.2 1106.7,699.7"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1115.3,705.0 1103.0,704.0 1108.8,694.6"/>
+</g>
+<g class="edge"><title>C1→Cul</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1039.3,577.7 C1061.5,607.6 1102.6,663.0 1127.7,696.8"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1133.7,704.9 1122.7,699.4 1131.6,692.8"/>
+</g>
+<g class="edge"><title>C2→Cul</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1149.0,577.7 C1149.0,606.9 1149.0,660.6 1149.0,694.6"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1149.0,704.9 1143.5,693.9 1154.5,693.9"/>
+</g>
+<g class="edge"><title>C3→Cul</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1258.7,577.7 C1236.5,607.6 1195.4,663.0 1170.3,696.8"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1164.3,704.9 1166.4,692.8 1175.3,699.4"/>
+</g>
+<g class="edge"><title>C4→Cul</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1376.0,577.7 C1364.4,587.9 1349.8,600.0 1336.0,610.0 C1289.6,643.5 1233.4,677.4 1194.8,699.7"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1185.9,704.9 1192.7,694.6 1198.2,704.1"/>
+</g>
+<g class="edge"><title>Org→Wil</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M296.2,588.3 C309.5,596.8 324.8,605.0 340.0,610.0 C504.8,663.9 567.0,577.3 729.0,639.0 C756.8,649.6 783.5,669.4 804.0,687.4"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="811.5,694.2 802.3,691.0 806.7,689.8 807.4,685.3"/>
+</g>
+<g class="edge"><title>Ccls→Org</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M207.4,369.5 C209.1,397.2 213.1,438.2 222.0,473.0 C225.5,486.7 230.8,501.2 236.1,514.2"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="240.1,523.7 230.8,515.7 240.9,511.4"/>
+</g>
+<g class="edge"><title>Agd→Org</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M84.7,364.3 C98.4,381.5 117.0,404.4 134.0,424.0 C161.5,455.7 193.8,490.6 218.1,516.4"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="225.1,523.7 213.5,519.5 221.5,512.0"/>
+</g>
+<g class="edge"><title>Dsa→Org</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M371.6,364.1 C326.1,393.8 257.7,440.1 251.0,453.0 C241.5,471.4 241.5,494.3 244.3,513.7"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="246.1,523.8 238.8,513.9 249.6,512.0"/>
+</g>
+<g class="edge"><title>U→Ccls</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M206.0,167.5 C206.0,192.6 206.0,253.0 206.0,294.2"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="206.0,304.2 202.2,295.2 206.0,297.7 209.8,295.2"/>
+</g>
+<g class="edge"><title>U→Agd</title><path fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="1,5" d="M198.4,165.7 C178.4,190.9 124.1,259.8 90.9,301.8"/>
+<polygon fill="#c0392b" stroke="#c0392b" stroke-width="1" points="84.6,309.9 87.2,300.4 88.6,304.8 93.2,305.2"/>
+</g>
+<g class="edge"><title>Mac→Cul</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M1495.2,593.6 C1483.9,599.3 1472.2,605.0 1461.0,610.0 C1372.3,649.5 1265.7,686.9 1202.8,707.9"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1193.1,711.2 1200.4,704.7 1199.3,709.1 1202.8,711.9"/>
+</g>
+<g class="edge"><title>MacSup→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1302.8,358.5 C1316.7,377.7 1339.4,405.9 1365.0,424.0 C1393.2,443.9 1407.3,435.4 1437.0,453.0 C1464.9,469.5 1493.2,492.0 1515.7,511.6"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1523.5,518.4 1511.6,515.3 1518.8,507.0"/>
+</g>
+<g class="edge"><title>M0→Cul</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M1961.4,358.7 C1918.4,410.9 1796.8,548.0 1662.0,610.0 C1504.9,682.2 1299.6,710.8 1203.3,720.8"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1193.2,721.8 1201.8,717.1 1199.7,721.1 1202.5,724.7"/>
+</g>
+<g class="edge"><title>M0→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1963.5,358.6 C1949.0,377.8 1925.3,406.1 1899.0,424.0 C1825.9,474.0 1731.0,508.6 1660.5,529.7"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1650.7,532.6 1659.7,524.2 1662.8,534.8"/>
+</g>
+<g class="edge"><title>M1→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1443.6,358.8 C1464.4,393.4 1506.7,463.5 1534.7,509.8"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1540.0,518.5 1529.6,512.0 1538.9,506.2"/>
+</g>
+<g class="edge"><title>M2→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1562.0,358.8 C1562.0,393.0 1562.0,462.0 1562.0,508.4"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1562.0,518.5 1556.5,507.5 1567.5,507.5"/>
+</g>
+<g class="edge"><title>M3→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1680.4,358.8 C1659.6,393.4 1617.3,463.5 1589.3,509.8"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1584.0,518.5 1585.1,506.2 1594.4,512.0"/>
+</g>
+<g class="edge"><title>M4→Mac</title><path fill="none" stroke="#444444" stroke-width="1.3" d="M1814.7,358.6 C1801.3,377.0 1780.1,404.0 1758.0,424.0 C1720.6,457.8 1673.8,489.4 1635.3,513.1"/>
+<polygon fill="#ffffff" stroke="#444444" stroke-width="1.3" points="1626.7,518.3 1633.2,507.9 1639.0,517.3"/>
+</g>
+<g class="node"><title>Op</title>
+<path fill="#ffffff" stroke="none" d="M702.0,250.0H896.0Q902.0,250.0 902.0,256.0V418.0Q902.0,424.0 896.0,424.0H702.0Q696.0,424.0 696.0,418.0V256.0Q696.0,250.0 702.0,250.0Z"/>
+<clipPath id="c_cl_Op"><path d="M702.0,250.0H896.0Q902.0,250.0 902.0,256.0V418.0Q902.0,424.0 896.0,424.0H702.0Q696.0,424.0 696.0,418.0V256.0Q696.0,250.0 702.0,250.0Z"/></clipPath><g clip-path="url(#c_cl_Op)">
+<rect x="696.0" y="250.0" width="206" height="22" fill="#b7791f"/>
+<rect x="696.0" y="393.0" width="206" height="31" fill="#f5f3ea"/>
+</g>
+<text x="703.0" y="264.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">OperationRecolte</text>
+<text x="800.3" y="264.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="10" fill="#ffffff">(abstraite)</text>
+<text x="702.0" y="284.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">superficieHa : decimal [1..1]</text>
+<text x="702.0" y="295.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">dateOperation : date [0..1]</text>
+<text x="702.0" y="306.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">referenceSuivi : string [1..1]</text>
+<text x="702.0" y="317.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">statutTraitement : string [1..1]</text>
+<text x="702.0" y="328.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">quantiteEstimeeQx : decimal [1..1]</text>
+<text x="702.0" y="339.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">stadeMaturite : {laiteux, pateux, complet,</text>
+<text x="702.0" y="350.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">   pretRecolte} [1..1]</text>
+<text x="702.0" y="361.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">declarationConvertie : boolean [0..1]</text>
+<text x="702.0" y="372.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">motifRejet : string [0..1]</text>
+<text x="702.0" y="383.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">machineReprise : boolean [0..1]</text>
+<text x="702.0" y="404.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Une démarche faite sur hassad.dz.</text>
+<text x="702.0" y="415.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊑ DemandeMoisson ⊔ DeclarationProduction</text>
+<path fill="none" stroke="#b7791f" d="M702.0,250.0H896.0Q902.0,250.0 902.0,256.0V418.0Q902.0,424.0 896.0,424.0H702.0Q696.0,424.0 696.0,418.0V256.0Q696.0,250.0 702.0,250.0Z"/></g>
+<g class="node"><title>Dem</title>
+<path fill="#ffffff" stroke="none" d="M212.5,6.0H387.5Q393.5,6.0 393.5,12.0V54.0Q393.5,60.0 387.5,60.0H212.5Q206.5,60.0 206.5,54.0V12.0Q206.5,6.0 212.5,6.0Z"/>
+<clipPath id="c_cl_Dem"><path d="M212.5,6.0H387.5Q393.5,6.0 393.5,12.0V54.0Q393.5,60.0 387.5,60.0H212.5Q206.5,60.0 206.5,54.0V12.0Q206.5,6.0 212.5,6.0Z"/></clipPath><g clip-path="url(#c_cl_Dem)">
+<rect x="206.5" y="6.0" width="187" height="22" fill="#b7791f"/>
+<rect x="206.5" y="29.0" width="187" height="31" fill="#f5f3ea"/>
+</g>
+<text x="300.0" y="20.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">DemandeMoisson</text>
+<text x="212.5" y="40.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Demande d’une moissonneuse-batteuse.</text>
+<text x="212.5" y="51.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ DeclarationProduction</text>
+<path fill="none" stroke="#b7791f" d="M212.5,6.0H387.5Q393.5,6.0 393.5,12.0V54.0Q393.5,60.0 387.5,60.0H212.5Q206.5,60.0 206.5,54.0V12.0Q206.5,6.0 212.5,6.0Z"/></g>
+<g class="node"><title>Dec</title>
+<path fill="#ffffff" stroke="none" d="M446.5,128.0H623.5Q629.5,128.0 629.5,134.0V176.0Q629.5,182.0 623.5,182.0H446.5Q440.5,182.0 440.5,176.0V134.0Q440.5,128.0 446.5,128.0Z"/>
+<clipPath id="c_cl_Dec"><path d="M446.5,128.0H623.5Q629.5,128.0 629.5,134.0V176.0Q629.5,182.0 623.5,182.0H446.5Q440.5,182.0 440.5,176.0V134.0Q440.5,128.0 446.5,128.0Z"/></clipPath><g clip-path="url(#c_cl_Dec)">
+<rect x="440.5" y="128.0" width="189" height="22" fill="#b7791f"/>
+<rect x="440.5" y="151.0" width="189" height="31" fill="#f5f3ea"/>
+</g>
+<text x="535.0" y="142.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">DeclarationProduction</text>
+<text x="446.5" y="162.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Déclaration de sa production en quintaux.</text>
+<text x="446.5" y="173.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ DemandeMoisson</text>
+<path fill="none" stroke="#b7791f" d="M446.5,128.0H623.5Q629.5,128.0 629.5,134.0V176.0Q629.5,182.0 623.5,182.0H446.5Q440.5,182.0 440.5,176.0V134.0Q440.5,128.0 446.5,128.0Z"/></g>
+<g class="node"><title>Agr</title>
+<path fill="#ffffff" stroke="none" d="M358.0,502.0H558.0Q564.0,502.0 564.0,508.0V604.0Q564.0,610.0 558.0,610.0H358.0Q352.0,610.0 352.0,604.0V508.0Q352.0,502.0 358.0,502.0Z"/>
+<clipPath id="c_cl_Agr"><path d="M358.0,502.0H558.0Q564.0,502.0 564.0,508.0V604.0Q564.0,610.0 558.0,610.0H358.0Q352.0,610.0 352.0,604.0V508.0Q352.0,502.0 358.0,502.0Z"/></clipPath><g clip-path="url(#c_cl_Agr)">
+<rect x="352.0" y="502.0" width="212" height="22" fill="#2c6e91"/>
+<rect x="352.0" y="579.0" width="212" height="31" fill="#f5f3ea"/>
+</g>
+<text x="458.0" y="516.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Agriculteur</text>
+<text x="358.0" y="536.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nom : string [1..1]</text>
+<text x="358.0" y="547.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">prenom : string [1..1]</text>
+<text x="358.0" y="558.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">telephone : string [0..1]</text>
+<text x="358.0" y="569.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">aCarteFellah : boolean [1..1]</text>
+<text x="358.0" y="590.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">La personne qui remplit le formulaire.</text>
+<text x="358.0" y="601.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">aCarteFellah = vrai  ⇒  ∃ possedeCarte . Carte</text>
+<path fill="none" stroke="#2c6e91" d="M358.0,502.0H558.0Q564.0,502.0 564.0,508.0V604.0Q564.0,610.0 558.0,610.0H358.0Q352.0,610.0 352.0,604.0V508.0Q352.0,502.0 358.0,502.0Z"/></g>
+<g class="node"><title>Car</title>
+<path fill="#ffffff" stroke="none" d="M122.0,678.0H332.0Q338.0,678.0 338.0,684.0V769.0Q338.0,775.0 332.0,775.0H122.0Q116.0,775.0 116.0,769.0V684.0Q116.0,678.0 122.0,678.0Z"/>
+<clipPath id="c_cl_Car"><path d="M122.0,678.0H332.0Q338.0,678.0 338.0,684.0V769.0Q338.0,775.0 332.0,775.0H122.0Q116.0,775.0 116.0,769.0V684.0Q116.0,678.0 122.0,678.0Z"/></clipPath><g clip-path="url(#c_cl_Car)">
+<rect x="116.0" y="678.0" width="222" height="22" fill="#2c6e91"/>
+<rect x="116.0" y="744.0" width="222" height="31" fill="#f5f3ea"/>
+</g>
+<text x="227.0" y="692.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Carte</text>
+<text x="122.0" y="712.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">numeroCarte : string [1..1]</text>
+<text x="122.0" y="723.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">dateDelivrance : date [0..1]</text>
+<text x="122.0" y="734.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">carteRevoquee : boolean [0..1]</text>
+<text x="122.0" y="755.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">La carte fellah, recensée.</text>
+<text x="122.0" y="766.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ Wilaya, Commune, Machine, OperationRecolte</text>
+<path fill="none" stroke="#2c6e91" d="M122.0,678.0H332.0Q338.0,678.0 338.0,684.0V769.0Q338.0,775.0 332.0,775.0H122.0Q116.0,775.0 116.0,769.0V684.0Q116.0,678.0 122.0,678.0Z"/></g>
+<g class="node"><title>CarRev</title>
+<path fill="#ffffff" stroke="none" d="M52.0,534.5H152.0Q158.0,534.5 158.0,540.5V571.5Q158.0,577.5 152.0,577.5H52.0Q46.0,577.5 46.0,571.5V540.5Q46.0,534.5 52.0,534.5Z"/>
+<clipPath id="c_cl_CarRev"><path d="M52.0,534.5H152.0Q158.0,534.5 158.0,540.5V571.5Q158.0,577.5 152.0,577.5H52.0Q46.0,577.5 46.0,571.5V540.5Q46.0,534.5 52.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_CarRev)">
+<rect x="46.0" y="534.5" width="112" height="22" fill="#2c6e91"/>
+<rect x="46.0" y="557.5" width="112" height="20" fill="#f5f3ea"/>
+</g>
+<text x="102.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">CarteRevoquee</text>
+<text x="52.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">≡ carteRevoquee = vrai</text>
+<path fill="none" stroke="#2c6e91" d="M52.0,534.5H152.0Q158.0,534.5 158.0,540.5V571.5Q158.0,577.5 152.0,577.5H52.0Q46.0,577.5 46.0,571.5V540.5Q46.0,534.5 52.0,534.5Z"/></g>
+<g class="node"><title>Par</title>
+<path fill="#ffffff" stroke="none" d="M620.0,518.5H736.0Q742.0,518.5 742.0,524.5V587.5Q742.0,593.5 736.0,593.5H620.0Q614.0,593.5 614.0,587.5V524.5Q614.0,518.5 620.0,518.5Z"/>
+<clipPath id="c_cl_Par"><path d="M620.0,518.5H736.0Q742.0,518.5 742.0,524.5V587.5Q742.0,593.5 736.0,593.5H620.0Q614.0,593.5 614.0,587.5V524.5Q614.0,518.5 620.0,518.5Z"/></clipPath><g clip-path="url(#c_cl_Par)">
+<rect x="614.0" y="518.5" width="128" height="22" fill="#6b5b95"/>
+<rect x="614.0" y="573.5" width="128" height="20" fill="#f5f3ea"/>
+</g>
+<text x="678.0" y="533.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Parcelle</text>
+<text x="620.0" y="552.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">latitude : decimal [1..1]</text>
+<text x="620.0" y="563.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">longitude : decimal [1..1]</text>
+<text x="620.0" y="584.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Le champ à récolter.</text>
+<path fill="none" stroke="#6b5b95" d="M620.0,518.5H736.0Q742.0,518.5 742.0,524.5V587.5Q742.0,593.5 736.0,593.5H620.0Q614.0,593.5 614.0,587.5V524.5Q614.0,518.5 620.0,518.5Z"/></g>
+<g class="node"><title>Zone</title>
+<path fill="#ffffff" stroke="none" d="M693.0,834.0H797.0Q803.0,834.0 803.0,840.0V892.0Q803.0,898.0 797.0,898.0H693.0Q687.0,898.0 687.0,892.0V840.0Q687.0,834.0 693.0,834.0Z"/>
+<clipPath id="c_cl_Zone"><path d="M693.0,834.0H797.0Q803.0,834.0 803.0,840.0V892.0Q803.0,898.0 797.0,898.0H693.0Q687.0,898.0 687.0,892.0V840.0Q687.0,834.0 693.0,834.0Z"/></clipPath><g clip-path="url(#c_cl_Zone)">
+<rect x="687.0" y="834.0" width="116" height="22" fill="#6b5b95"/>
+<rect x="687.0" y="878.0" width="116" height="20" fill="#f5f3ea"/>
+</g>
+<text x="745.0" y="848.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">ZoneAdministrative</text>
+<text x="693.0" y="868.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nomZone : string</text>
+<text x="693.0" y="889.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Wilaya ou commune.</text>
+<path fill="none" stroke="#6b5b95" d="M693.0,834.0H797.0Q803.0,834.0 803.0,840.0V892.0Q803.0,898.0 797.0,898.0H693.0Q687.0,898.0 687.0,892.0V840.0Q687.0,834.0 693.0,834.0Z"/></g>
+<g class="node"><title>Com</title>
+<path fill="#ffffff" stroke="none" d="M619.0,705.0H679.0Q685.0,705.0 685.0,711.0V742.0Q685.0,748.0 679.0,748.0H619.0Q613.0,748.0 613.0,742.0V711.0Q613.0,705.0 619.0,705.0Z"/>
+<clipPath id="c_cl_Com"><path d="M619.0,705.0H679.0Q685.0,705.0 685.0,711.0V742.0Q685.0,748.0 679.0,748.0H619.0Q613.0,748.0 613.0,742.0V711.0Q613.0,705.0 619.0,705.0Z"/></clipPath><g clip-path="url(#c_cl_Com)">
+<rect x="613.0" y="705.0" width="72" height="22" fill="#6b5b95"/>
+<rect x="613.0" y="728.0" width="72" height="20" fill="#f5f3ea"/>
+</g>
+<text x="649.0" y="719.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Commune</text>
+<text x="619.0" y="739.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ Wilaya</text>
+<path fill="none" stroke="#6b5b95" d="M619.0,705.0H679.0Q685.0,705.0 685.0,711.0V742.0Q685.0,748.0 679.0,748.0H619.0Q613.0,748.0 613.0,742.0V711.0Q613.0,705.0 619.0,705.0Z"/></g>
+<g class="node"><title>Wil</title>
+<path fill="#ffffff" stroke="none" d="M793.5,694.5H890.5Q896.5,694.5 896.5,700.5V752.5Q896.5,758.5 890.5,758.5H793.5Q787.5,758.5 787.5,752.5V700.5Q787.5,694.5 793.5,694.5Z"/>
+<clipPath id="c_cl_Wil"><path d="M793.5,694.5H890.5Q896.5,694.5 896.5,700.5V752.5Q896.5,758.5 890.5,758.5H793.5Q787.5,758.5 787.5,752.5V700.5Q787.5,694.5 793.5,694.5Z"/></clipPath><g clip-path="url(#c_cl_Wil)">
+<rect x="787.5" y="694.5" width="109" height="22" fill="#6b5b95"/>
+<rect x="787.5" y="738.5" width="109" height="20" fill="#f5f3ea"/>
+</g>
+<text x="842.0" y="709.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Wilaya</text>
+<text x="793.5" y="728.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">codeWilaya : integer</text>
+<text x="793.5" y="749.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ Commune</text>
+<path fill="none" stroke="#6b5b95" d="M793.5,694.5H890.5Q896.5,694.5 896.5,700.5V752.5Q896.5,758.5 890.5,758.5H793.5Q787.5,758.5 787.5,752.5V700.5Q787.5,694.5 793.5,694.5Z"/></g>
+<g class="node"><title>Cul</title>
+<path fill="#ffffff" stroke="none" d="M1111.0,705.0H1187.0Q1193.0,705.0 1193.0,711.0V742.0Q1193.0,748.0 1187.0,748.0H1111.0Q1105.0,748.0 1105.0,742.0V711.0Q1105.0,705.0 1111.0,705.0Z"/>
+<clipPath id="c_cl_Cul"><path d="M1111.0,705.0H1187.0Q1193.0,705.0 1193.0,711.0V742.0Q1193.0,748.0 1187.0,748.0H1111.0Q1105.0,748.0 1105.0,742.0V711.0Q1105.0,705.0 1111.0,705.0Z"/></clipPath><g clip-path="url(#c_cl_Cul)">
+<rect x="1105.0" y="705.0" width="88" height="22" fill="#3f7d3a"/>
+<rect x="1105.0" y="728.0" width="88" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1149.0" y="719.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Culture</text>
+<text x="1111.0" y="739.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">L’espèce cultivée.</text>
+<path fill="none" stroke="#3f7d3a" d="M1111.0,705.0H1187.0Q1193.0,705.0 1193.0,711.0V742.0Q1193.0,748.0 1187.0,748.0H1111.0Q1105.0,748.0 1105.0,742.0V711.0Q1105.0,705.0 1111.0,705.0Z"/></g>
+<g class="node"><title>C0</title>
+<path fill="#ffffff" stroke="none" d="M854.0,534.5H944.0Q950.0,534.5 950.0,540.5V571.5Q950.0,577.5 944.0,577.5H854.0Q848.0,577.5 848.0,571.5V540.5Q848.0,534.5 854.0,534.5Z"/>
+<clipPath id="c_cl_C0"><path d="M854.0,534.5H944.0Q950.0,534.5 950.0,540.5V571.5Q950.0,577.5 944.0,577.5H854.0Q848.0,577.5 848.0,571.5V540.5Q848.0,534.5 854.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_C0)">
+<rect x="848.0" y="534.5" width="102" height="22" fill="#3f7d3a"/>
+<rect x="848.0" y="557.5" width="102" height="20" fill="#f5f3ea"/>
+</g>
+<text x="899.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">BleDur</text>
+<text x="854.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres espèces</text>
+<path fill="none" stroke="#3f7d3a" d="M854.0,534.5H944.0Q950.0,534.5 950.0,540.5V571.5Q950.0,577.5 944.0,577.5H854.0Q848.0,577.5 848.0,571.5V540.5Q848.0,534.5 854.0,534.5Z"/></g>
+<g class="node"><title>C1</title>
+<path fill="#ffffff" stroke="none" d="M979.0,534.5H1069.0Q1075.0,534.5 1075.0,540.5V571.5Q1075.0,577.5 1069.0,577.5H979.0Q973.0,577.5 973.0,571.5V540.5Q973.0,534.5 979.0,534.5Z"/>
+<clipPath id="c_cl_C1"><path d="M979.0,534.5H1069.0Q1075.0,534.5 1075.0,540.5V571.5Q1075.0,577.5 1069.0,577.5H979.0Q973.0,577.5 973.0,571.5V540.5Q973.0,534.5 979.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_C1)">
+<rect x="973.0" y="534.5" width="102" height="22" fill="#3f7d3a"/>
+<rect x="973.0" y="557.5" width="102" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1024.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">BleTendre</text>
+<text x="979.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres espèces</text>
+<path fill="none" stroke="#3f7d3a" d="M979.0,534.5H1069.0Q1075.0,534.5 1075.0,540.5V571.5Q1075.0,577.5 1069.0,577.5H979.0Q973.0,577.5 973.0,571.5V540.5Q973.0,534.5 979.0,534.5Z"/></g>
+<g class="node"><title>C2</title>
+<path fill="#ffffff" stroke="none" d="M1104.0,534.5H1194.0Q1200.0,534.5 1200.0,540.5V571.5Q1200.0,577.5 1194.0,577.5H1104.0Q1098.0,577.5 1098.0,571.5V540.5Q1098.0,534.5 1104.0,534.5Z"/>
+<clipPath id="c_cl_C2"><path d="M1104.0,534.5H1194.0Q1200.0,534.5 1200.0,540.5V571.5Q1200.0,577.5 1194.0,577.5H1104.0Q1098.0,577.5 1098.0,571.5V540.5Q1098.0,534.5 1104.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_C2)">
+<rect x="1098.0" y="534.5" width="102" height="22" fill="#3f7d3a"/>
+<rect x="1098.0" y="557.5" width="102" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1149.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Orge</text>
+<text x="1104.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres espèces</text>
+<path fill="none" stroke="#3f7d3a" d="M1104.0,534.5H1194.0Q1200.0,534.5 1200.0,540.5V571.5Q1200.0,577.5 1194.0,577.5H1104.0Q1098.0,577.5 1098.0,571.5V540.5Q1098.0,534.5 1104.0,534.5Z"/></g>
+<g class="node"><title>C3</title>
+<path fill="#ffffff" stroke="none" d="M1229.0,534.5H1319.0Q1325.0,534.5 1325.0,540.5V571.5Q1325.0,577.5 1319.0,577.5H1229.0Q1223.0,577.5 1223.0,571.5V540.5Q1223.0,534.5 1229.0,534.5Z"/>
+<clipPath id="c_cl_C3"><path d="M1229.0,534.5H1319.0Q1325.0,534.5 1325.0,540.5V571.5Q1325.0,577.5 1319.0,577.5H1229.0Q1223.0,577.5 1223.0,571.5V540.5Q1223.0,534.5 1229.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_C3)">
+<rect x="1223.0" y="534.5" width="102" height="22" fill="#3f7d3a"/>
+<rect x="1223.0" y="557.5" width="102" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1274.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Triticale</text>
+<text x="1229.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres espèces</text>
+<path fill="none" stroke="#3f7d3a" d="M1229.0,534.5H1319.0Q1325.0,534.5 1325.0,540.5V571.5Q1325.0,577.5 1319.0,577.5H1229.0Q1223.0,577.5 1223.0,571.5V540.5Q1223.0,534.5 1229.0,534.5Z"/></g>
+<g class="node"><title>C4</title>
+<path fill="#ffffff" stroke="none" d="M1354.0,534.5H1444.0Q1450.0,534.5 1450.0,540.5V571.5Q1450.0,577.5 1444.0,577.5H1354.0Q1348.0,577.5 1348.0,571.5V540.5Q1348.0,534.5 1354.0,534.5Z"/>
+<clipPath id="c_cl_C4"><path d="M1354.0,534.5H1444.0Q1450.0,534.5 1450.0,540.5V571.5Q1450.0,577.5 1444.0,577.5H1354.0Q1348.0,577.5 1348.0,571.5V540.5Q1348.0,534.5 1354.0,534.5Z"/></clipPath><g clip-path="url(#c_cl_C4)">
+<rect x="1348.0" y="534.5" width="102" height="22" fill="#3f7d3a"/>
+<rect x="1348.0" y="557.5" width="102" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1399.0" y="549.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Avoine</text>
+<text x="1354.0" y="568.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres espèces</text>
+<path fill="none" stroke="#3f7d3a" d="M1354.0,534.5H1444.0Q1450.0,534.5 1450.0,540.5V571.5Q1450.0,577.5 1444.0,577.5H1354.0Q1348.0,577.5 1348.0,571.5V540.5Q1348.0,534.5 1354.0,534.5Z"/></g>
+<g class="node"><title>Org</title>
+<path fill="#ffffff" stroke="none" d="M187.0,524.0H323.0Q329.0,524.0 329.0,530.0V582.0Q329.0,588.0 323.0,588.0H187.0Q181.0,588.0 181.0,582.0V530.0Q181.0,524.0 187.0,524.0Z"/>
+<clipPath id="c_cl_Org"><path d="M187.0,524.0H323.0Q329.0,524.0 329.0,530.0V582.0Q329.0,588.0 323.0,588.0H187.0Q181.0,588.0 181.0,582.0V530.0Q181.0,524.0 187.0,524.0Z"/></clipPath><g clip-path="url(#c_cl_Org)">
+<rect x="181.0" y="524.0" width="148" height="22" fill="#a23b3b"/>
+<rect x="181.0" y="568.0" width="148" height="20" fill="#f5f3ea"/>
+</g>
+<text x="255.0" y="538.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Organisme</text>
+<text x="187.0" y="558.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nomOrganisme : string</text>
+<text x="187.0" y="579.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">La structure qui traite le dossier.</text>
+<path fill="none" stroke="#a23b3b" d="M187.0,524.0H323.0Q329.0,524.0 329.0,530.0V582.0Q329.0,588.0 323.0,588.0H187.0Q181.0,588.0 181.0,582.0V530.0Q181.0,524.0 187.0,524.0Z"/></g>
+<g class="node"><title>Ccls</title>
+<path fill="#ffffff" stroke="none" d="M151.5,304.5H260.5Q266.5,304.5 266.5,310.5V363.5Q266.5,369.5 260.5,369.5H151.5Q145.5,369.5 145.5,363.5V310.5Q145.5,304.5 151.5,304.5Z"/>
+<clipPath id="c_cl_Ccls"><path d="M151.5,304.5H260.5Q266.5,304.5 266.5,310.5V363.5Q266.5,369.5 260.5,369.5H151.5Q145.5,369.5 145.5,363.5V310.5Q145.5,304.5 151.5,304.5Z"/></clipPath><g clip-path="url(#c_cl_Ccls)">
+<rect x="145.5" y="304.5" width="121" height="22" fill="#a23b3b"/>
+<rect x="145.5" y="327.5" width="121" height="42" fill="#f5f3ea"/>
+</g>
+<text x="206.0" y="319.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">CCLS</text>
+<text x="151.5" y="338.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Coopérative des céréales</text>
+<text x="151.5" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">et légumes secs.</text>
+<text x="151.5" y="360.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres organismes</text>
+<path fill="none" stroke="#a23b3b" d="M151.5,304.5H260.5Q266.5,304.5 266.5,310.5V363.5Q266.5,369.5 260.5,369.5H151.5Q145.5,369.5 145.5,363.5V310.5Q145.5,304.5 151.5,304.5Z"/></g>
+<g class="node"><title>Agd</title>
+<path fill="#ffffff" stroke="none" d="M12.0,310.0H116.0Q122.0,310.0 122.0,316.0V358.0Q122.0,364.0 116.0,364.0H12.0Q6.0,364.0 6.0,358.0V316.0Q6.0,310.0 12.0,310.0Z"/>
+<clipPath id="c_cl_Agd"><path d="M12.0,310.0H116.0Q122.0,310.0 122.0,316.0V358.0Q122.0,364.0 116.0,364.0H12.0Q6.0,364.0 6.0,358.0V316.0Q6.0,310.0 12.0,310.0Z"/></clipPath><g clip-path="url(#c_cl_Agd)">
+<rect x="6.0" y="310.0" width="116" height="22" fill="#a23b3b"/>
+<rect x="6.0" y="333.0" width="116" height="31" fill="#f5f3ea"/>
+</g>
+<text x="64.0" y="324.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">AGRODRIVE</text>
+<text x="12.0" y="344.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Prestataire privé.</text>
+<text x="12.0" y="355.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres organismes</text>
+<path fill="none" stroke="#a23b3b" d="M12.0,310.0H116.0Q122.0,310.0 122.0,316.0V358.0Q122.0,364.0 116.0,364.0H12.0Q6.0,364.0 6.0,358.0V316.0Q6.0,310.0 12.0,310.0Z"/></g>
+<g class="node"><title>Dsa</title>
+<path fill="#ffffff" stroke="none" d="M343.0,310.0H481.0Q487.0,310.0 487.0,316.0V358.0Q487.0,364.0 481.0,364.0H343.0Q337.0,364.0 337.0,358.0V316.0Q337.0,310.0 343.0,310.0Z"/>
+<clipPath id="c_cl_Dsa"><path d="M343.0,310.0H481.0Q487.0,310.0 487.0,316.0V358.0Q487.0,364.0 481.0,364.0H343.0Q337.0,364.0 337.0,358.0V316.0Q337.0,310.0 343.0,310.0Z"/></clipPath><g clip-path="url(#c_cl_Dsa)">
+<rect x="337.0" y="310.0" width="150" height="22" fill="#a23b3b"/>
+<rect x="337.0" y="333.0" width="150" height="31" fill="#f5f3ea"/>
+</g>
+<text x="412.0" y="324.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">DSA</text>
+<text x="343.0" y="344.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Direction des services agricoles.</text>
+<text x="343.0" y="355.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres organismes</text>
+<path fill="none" stroke="#a23b3b" d="M343.0,310.0H481.0Q487.0,310.0 487.0,316.0V358.0Q487.0,364.0 481.0,364.0H343.0Q337.0,364.0 337.0,358.0V316.0Q337.0,310.0 343.0,310.0Z"/></g>
+<g class="node"><title>U</title><circle fill="#ffffff" stroke="#c0392b" cx="206.0" cy="155.0" r="12.5"/><text text-anchor="middle" x="206.0" y="158.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#c0392b">ou</text></g>
+<g class="node"><title>Mac</title>
+<path fill="#ffffff" stroke="none" d="M1479.5,518.5H1644.5Q1650.5,518.5 1650.5,524.5V587.5Q1650.5,593.5 1644.5,593.5H1479.5Q1473.5,593.5 1473.5,587.5V524.5Q1473.5,518.5 1479.5,518.5Z"/>
+<clipPath id="c_cl_Mac"><path d="M1479.5,518.5H1644.5Q1650.5,518.5 1650.5,524.5V587.5Q1650.5,593.5 1644.5,593.5H1479.5Q1473.5,593.5 1473.5,587.5V524.5Q1473.5,518.5 1479.5,518.5Z"/></clipPath><g clip-path="url(#c_cl_Mac)">
+<rect x="1473.5" y="518.5" width="177" height="22" fill="#5a6b73"/>
+<rect x="1473.5" y="573.5" width="177" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1562.0" y="533.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Machine</text>
+<text x="1479.5" y="552.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nomMachine : string</text>
+<text x="1479.5" y="563.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">machineSupprimee : boolean [0..1]</text>
+<text x="1479.5" y="584.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">Engin agricole de la flotte.</text>
+<path fill="none" stroke="#5a6b73" d="M1479.5,518.5H1644.5Q1650.5,518.5 1650.5,524.5V587.5Q1650.5,593.5 1644.5,593.5H1479.5Q1473.5,593.5 1473.5,587.5V524.5Q1473.5,518.5 1479.5,518.5Z"/></g>
+<g class="node"><title>MacSup</title>
+<path fill="#ffffff" stroke="none" d="M1230.0,315.5H1348.0Q1354.0,315.5 1354.0,321.5V352.5Q1354.0,358.5 1348.0,358.5H1230.0Q1224.0,358.5 1224.0,352.5V321.5Q1224.0,315.5 1230.0,315.5Z"/>
+<clipPath id="c_cl_MacSup"><path d="M1230.0,315.5H1348.0Q1354.0,315.5 1354.0,321.5V352.5Q1354.0,358.5 1348.0,358.5H1230.0Q1224.0,358.5 1224.0,352.5V321.5Q1224.0,315.5 1230.0,315.5Z"/></clipPath><g clip-path="url(#c_cl_MacSup)">
+<rect x="1224.0" y="315.5" width="130" height="22" fill="#5a6b73"/>
+<rect x="1224.0" y="338.5" width="130" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1289.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">MachineSupprimee</text>
+<text x="1230.0" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">≡ machineSupprimee = vrai</text>
+<path fill="none" stroke="#5a6b73" d="M1230.0,315.5H1348.0Q1354.0,315.5 1354.0,321.5V352.5Q1354.0,358.5 1348.0,358.5H1230.0Q1224.0,358.5 1224.0,352.5V321.5Q1224.0,315.5 1230.0,315.5Z"/></g>
+<g class="node"><title>M0</title>
+<path fill="#ffffff" stroke="none" d="M1916.5,315.5H2039.5Q2045.5,315.5 2045.5,321.5V352.5Q2045.5,358.5 2039.5,358.5H1916.5Q1910.5,358.5 1910.5,352.5V321.5Q1910.5,315.5 1916.5,315.5Z"/>
+<clipPath id="c_cl_M0"><path d="M1916.5,315.5H2039.5Q2045.5,315.5 2045.5,321.5V352.5Q2045.5,358.5 2039.5,358.5H1916.5Q1910.5,358.5 1910.5,352.5V321.5Q1910.5,315.5 1916.5,315.5Z"/></clipPath><g clip-path="url(#c_cl_M0)">
+<rect x="1910.5" y="315.5" width="135" height="22" fill="#5a6b73"/>
+<rect x="1910.5" y="338.5" width="135" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1978.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">MoissonneuseBatteuse</text>
+<text x="1916.5" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres machines</text>
+<path fill="none" stroke="#5a6b73" d="M1916.5,315.5H2039.5Q2045.5,315.5 2045.5,321.5V352.5Q2045.5,358.5 2039.5,358.5H1916.5Q1910.5,358.5 1910.5,352.5V321.5Q1910.5,315.5 1916.5,315.5Z"/></g>
+<g class="node"><title>M1</title>
+<path fill="#ffffff" stroke="none" d="M1383.0,315.5H1479.0Q1485.0,315.5 1485.0,321.5V352.5Q1485.0,358.5 1479.0,358.5H1383.0Q1377.0,358.5 1377.0,352.5V321.5Q1377.0,315.5 1383.0,315.5Z"/>
+<clipPath id="c_cl_M1"><path d="M1383.0,315.5H1479.0Q1485.0,315.5 1485.0,321.5V352.5Q1485.0,358.5 1479.0,358.5H1383.0Q1377.0,358.5 1377.0,352.5V321.5Q1377.0,315.5 1383.0,315.5Z"/></clipPath><g clip-path="url(#c_cl_M1)">
+<rect x="1377.0" y="315.5" width="108" height="22" fill="#5a6b73"/>
+<rect x="1377.0" y="338.5" width="108" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1431.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Tracteur</text>
+<text x="1383.0" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres machines</text>
+<path fill="none" stroke="#5a6b73" d="M1383.0,315.5H1479.0Q1485.0,315.5 1485.0,321.5V352.5Q1485.0,358.5 1479.0,358.5H1383.0Q1377.0,358.5 1377.0,352.5V321.5Q1377.0,315.5 1383.0,315.5Z"/></g>
+<g class="node"><title>M2</title>
+<path fill="#ffffff" stroke="none" d="M1514.0,315.5H1610.0Q1616.0,315.5 1616.0,321.5V352.5Q1616.0,358.5 1610.0,358.5H1514.0Q1508.0,358.5 1508.0,352.5V321.5Q1508.0,315.5 1514.0,315.5Z"/>
+<clipPath id="c_cl_M2"><path d="M1514.0,315.5H1610.0Q1616.0,315.5 1616.0,321.5V352.5Q1616.0,358.5 1610.0,358.5H1514.0Q1508.0,358.5 1508.0,352.5V321.5Q1508.0,315.5 1514.0,315.5Z"/></clipPath><g clip-path="url(#c_cl_M2)">
+<rect x="1508.0" y="315.5" width="108" height="22" fill="#5a6b73"/>
+<rect x="1508.0" y="338.5" width="108" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1562.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Remorque</text>
+<text x="1514.0" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres machines</text>
+<path fill="none" stroke="#5a6b73" d="M1514.0,315.5H1610.0Q1616.0,315.5 1616.0,321.5V352.5Q1616.0,358.5 1610.0,358.5H1514.0Q1508.0,358.5 1508.0,352.5V321.5Q1508.0,315.5 1514.0,315.5Z"/></g>
+<g class="node"><title>M3</title>
+<path fill="#ffffff" stroke="none" d="M1645.0,315.5H1741.0Q1747.0,315.5 1747.0,321.5V352.5Q1747.0,358.5 1741.0,358.5H1645.0Q1639.0,358.5 1639.0,352.5V321.5Q1639.0,315.5 1645.0,315.5Z"/>
+<clipPath id="c_cl_M3"><path d="M1645.0,315.5H1741.0Q1747.0,315.5 1747.0,321.5V352.5Q1747.0,358.5 1741.0,358.5H1645.0Q1639.0,358.5 1639.0,352.5V321.5Q1639.0,315.5 1645.0,315.5Z"/></clipPath><g clip-path="url(#c_cl_M3)">
+<rect x="1639.0" y="315.5" width="108" height="22" fill="#5a6b73"/>
+<rect x="1639.0" y="338.5" width="108" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1693.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">Faucheuse</text>
+<text x="1645.0" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres machines</text>
+<path fill="none" stroke="#5a6b73" d="M1645.0,315.5H1741.0Q1747.0,315.5 1747.0,321.5V352.5Q1747.0,358.5 1741.0,358.5H1645.0Q1639.0,358.5 1639.0,352.5V321.5Q1639.0,315.5 1645.0,315.5Z"/></g>
+<g class="node"><title>M4</title>
+<path fill="#ffffff" stroke="none" d="M1776.5,315.5H1881.5Q1887.5,315.5 1887.5,321.5V352.5Q1887.5,358.5 1881.5,358.5H1776.5Q1770.5,358.5 1770.5,352.5V321.5Q1770.5,315.5 1776.5,315.5Z"/>
+<clipPath id="c_cl_M4"><path d="M1776.5,315.5H1881.5Q1887.5,315.5 1887.5,321.5V352.5Q1887.5,358.5 1881.5,358.5H1776.5Q1770.5,358.5 1770.5,352.5V321.5Q1770.5,315.5 1776.5,315.5Z"/></clipPath><g clip-path="url(#c_cl_M4)">
+<rect x="1770.5" y="315.5" width="117" height="22" fill="#5a6b73"/>
+<rect x="1770.5" y="338.5" width="117" height="20" fill="#f5f3ea"/>
+</g>
+<text x="1829.0" y="330.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff">RamasseusePresse</text>
+<text x="1776.5" y="349.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-style="italic" font-size="9" fill="#666666">⊥ les autres machines</text>
+<path fill="none" stroke="#5a6b73" d="M1776.5,315.5H1881.5Q1887.5,315.5 1887.5,321.5V352.5Q1887.5,358.5 1881.5,358.5H1776.5Q1770.5,358.5 1770.5,352.5V321.5Q1770.5,315.5 1776.5,315.5Z"/></g>
+<text x="736.2" y="721.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dansWilaya [1..1]</text>
+<text x="736.2" y="721.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">dansWilaya [1..1]</text>
+<text x="640.5" y="466.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">faitePar [1..1]  ⇄  aFait</text>
+<text x="640.5" y="466.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">faitePar [1..1]  ⇄  aFait</text>
+<text x="692.9" y="483.3" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">concerneParcelle [1..1]  ⇄  concerneePar</text>
+<text x="692.9" y="483.3" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">concerneParcelle [1..1]  ⇄  concerneePar</text>
+<text x="474.0" y="482.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">traiteePar  (inférée)</text>
+<text x="474.0" y="482.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">traiteePar  (inférée)</text>
+<text x="1030.5" y="460.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">machineAffectee  (assertée par l’administrateur ;</text>
+<text x="1030.5" y="460.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">machineAffectee  (assertée par l’administrateur ;</text>
+<text x="1030.5" y="471.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">inverse-fonctionnelle : 1 machine = 1 dossier)</text>
+<text x="1030.5" y="471.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">inverse-fonctionnelle : 1 machine = 1 dossier)</text>
+<text x="1299.0" y="460.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">machineCompatibleSuggeree  (inférée) =</text>
+<text x="1299.0" y="460.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">machineCompatibleSuggeree  (inférée) =</text>
+<text x="1299.0" y="471.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">concerneParcelle ∘ cultiveeEn ∘ moissonCompatibleAvec⁻¹</text>
+<text x="1299.0" y="471.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">concerneParcelle ∘ cultiveeEn ∘ moissonCompatibleAvec⁻¹</text>
+<text x="342.3" y="443.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">∀ faitePar : aCarteFellah = vrai</text>
+<text x="342.3" y="443.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#c0392b">∀ faitePar : aCarteFellah = vrai</text>
+<text x="256.5" y="97.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">∀ traiteePar</text>
+<text x="256.5" y="97.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#c0392b">∀ traiteePar</text>
+<text x="519.3" y="439.6" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">∀ faitePar : aCarteFellah = faux</text>
+<text x="519.3" y="439.6" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#c0392b">∀ faitePar : aCarteFellah = faux</text>
+<text x="491.5" y="219.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">∀ traiteePar</text>
+<text x="491.5" y="219.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#c0392b">∀ traiteePar</text>
+<text x="343.0" y="643.9" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">possedeCarte [0..1]  ⇄  estPorteePar</text>
+<text x="343.0" y="643.9" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">possedeCarte [0..1]  ⇄  estPorteePar</text>
+<text x="688.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">situeeDans [1..1]</text>
+<text x="688.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">situeeDans [1..1]</text>
+<text x="925.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">cultiveeEn [1..1]  ⇄  estCultiveeSur</text>
+<text x="925.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">cultiveeEn [1..1]  ⇄  estCultiveeSur</text>
+<text x="780.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">couvreWilaya</text>
+<text x="780.5" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">couvreWilaya</text>
+<text x="1436.0" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">compatibleAvec [1..*]</text>
+<text x="1436.0" y="647.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">compatibleAvec [1..*]</text>
+<text x="1409.8" y="686.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">moissonCompatibleAvec</text>
+<text x="1409.8" y="686.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">moissonCompatibleAvec</text>
+<text x="1409.8" y="697.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">(⊑ compatibleAvec)</text>
+<text x="1409.8" y="697.2" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">(⊑ compatibleAvec)</text>
+</svg>
+
+
+</div>
+<div class="leg"><span><i style="background:#b7791f"></i>Formulaires</span><span><i style="background:#2c6e91"></i>Agriculteur</span><span><i style="background:#6b5b95"></i>Lieu et parcelle</span><span><i style="background:#3f7d3a"></i>Cultures</span><span><i style="background:#a23b3b"></i>Organismes</span><span><i style="background:#5a6b73"></i>Machines</span>
+<span><u style="color:#2c6e91"></u>relation</span><span><u style="color:#8a4b00;border-top-style:dashed"></u>relation inférée</span><span><u style="color:#c0392b;border-top-style:dotted"></u>restriction ∀</span><span>⊥ classes disjointes</span><span>⇄ propriété inverse</span></div></div>
+<h2>2. Scénarios d’utilisation</h2><p class="lead">Deux parcours types, de la saisie sur le site jusqu’au traitement par l’organisme. Les noms et valeurs sont des exemples illustratifs.</p>
+<div class="grid">
+<div class="card"><h3><span class="tag" style="background:#2c6e91">Avec carte fellah</span>Karim demande une moissonneuse</h3><ol class="steps"><li><b>Saisie</b><span>Karim ouvre hassad.dz, choisit « demande de moissonneuse » et renseigne identité, <b>numéro de carte fellah (CF-12-2024-karim)</b>, wilaya, commune, culture, superficie (40 ha), stade de maturité des grains (« prêt à récolter ») et sa position GPS (latitude et longitude, obligatoires).</span></li><li><b>Enregistrement</b><span>Le raisonneur <b>vérifie la carte</b> : <code>CF-12-2024-karim</code> est <b>recensée dans l’ABox</b> (classe <code>Carte</code>, non révoquée) pour Karim Hamdi — mêmes nom/prénom/téléphone que le formulaire ; puis création de la <code>Parcelle</code> (culture <code>BleDur</code>, commune) et de la <code>DemandeMoisson</code>, avec sa référence de suivi.</span></li><li><b>Inférence</b><span>Le raisonneur remonte parcelle → commune → wilaya, en déduit l’organisme compétent (<code>traiteePar</code> : CCLS ou AGRODRIVE) et suggère les moissonneuses-batteuses compatibles avec la culture de la parcelle (<code>machineCompatibleSuggeree</code>).</span></li><li><b>Traitement</b><span>Le responsable de la CCLS ou d’AGRODRIVE reçoit la demande et la traite ; <code>statutTraitement</code> évolue. L’administrateur choisit ensuite une machine parmi les suggestions et l’affecte au dossier (<code>machineAffectee</code>, assertée et jamais inférée : une machine ne sert qu’un seul dossier).</span></li></ol><div class="scroll"><svg style="width:100%;height:auto;min-width:1000px" viewBox="0 0 1254.0 244.5" xmlns="http://www.w3.org/2000/svg">
+<g class="edge"><title>d→k</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M184.1,130.7 C195.1,127.3 206.3,124.0 217.0,121.0 C305.9,95.8 409.7,70.0 475.0,54.3"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="484.8,51.9 476.9,57.7 478.4,53.5 475.1,50.3"/>
+</g>
+<g class="edge"><title>d→p</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M184.2,151.6 C269.5,144.5 396.9,133.9 473.7,127.5"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="483.8,126.7 475.1,131.2 477.3,127.2 474.5,123.6"/>
+</g>
+<g class="edge"><title>d→o</title><path fill="none" stroke="#8a4b00" stroke-width="1.2" stroke-dasharray="5,2" d="M184.2,183.5 C195.2,186.0 206.3,188.2 217.0,190.0 C379.4,216.7 572.7,224.2 675.9,226.2"/>
+<polygon fill="#8a4b00" stroke="#8a4b00" stroke-width="1" points="685.9,226.4 676.9,230.1 679.4,226.3 677.0,222.5"/>
+</g>
+<g class="edge"><title>d→m</title><path fill="none" stroke="#8a4b00" stroke-width="1.2" stroke-dasharray="5,2" d="M184.2,163.8 C251.0,167.4 343.6,172.4 417.6,176.4"/>
+<polygon fill="#8a4b00" stroke="#8a4b00" stroke-width="1" points="427.9,177.0 418.7,180.3 421.4,176.6 419.1,172.7"/>
+</g>
+<g class="edge"><title>k→c</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M596.1,39.0 C658.2,39.0 761.1,39.0 837.6,39.0"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="847.7,39.0 838.7,42.8 841.2,39.0 838.7,35.2"/>
+</g>
+<g class="edge"><title>p→cu</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M597.3,128.3 C662.9,135.8 772.6,148.3 849.6,157.1"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="859.7,158.2 850.3,161.0 853.3,157.5 851.2,153.4"/>
+</g>
+<g class="edge"><title>p→co</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M597.3,121.2 C666.8,120.1 785.7,118.3 862.8,117.1"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="872.9,117.0 864.0,120.9 866.4,117.1 863.9,113.3"/>
+</g>
+<g class="edge"><title>co→w</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M976.8,127.5 C992.6,132.5 1011.3,138.4 1028.0,144.0 C1064.1,156.1 1104.2,170.4 1136.2,182.0"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1145.8,185.5 1136.0,186.0 1139.7,183.3 1138.7,178.9"/>
+</g>
+<g class="edge"><title>o→w</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M815.2,223.7 C900.8,219.3 1051.9,211.5 1135.7,207.1"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="1145.9,206.6 1137.1,210.9 1139.4,206.9 1136.7,203.3"/>
+</g>
+<g class="edge"><title>m→cu</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M653.1,188.7 C702.7,190.0 761.9,190.1 815.0,186.0 C831.3,184.7 848.7,182.5 865.1,180.1"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="875.1,178.5 866.8,183.7 868.7,179.5 865.7,176.2"/>
+</g>
+<g class="node"><title>d</title>
+<path fill="#ffffff" stroke="none" d="M12.0,120.5H178.0Q184.0,120.5 184.0,126.5V191.5Q184.0,197.5 178.0,197.5H12.0Q6.0,197.5 6.0,191.5V126.5Q6.0,120.5 12.0,120.5Z"/>
+<clipPath id="c_s1_d"><path d="M12.0,120.5H178.0Q184.0,120.5 184.0,126.5V191.5Q184.0,197.5 178.0,197.5H12.0Q6.0,197.5 6.0,191.5V126.5Q6.0,120.5 12.0,120.5Z"/></clipPath><g clip-path="url(#c_s1_d)">
+<rect x="6.0" y="120.5" width="178" height="22" fill="#b7791f"/>
+</g>
+<text x="95.0" y="135.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">demande1 : DemandeMoisson</text>
+<text x="12.0" y="154.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">referenceSuivi = &quot;REQ-2026-0001&quot;</text>
+<text x="12.0" y="165.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">superficieHa = 40</text>
+<text x="12.0" y="176.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">stadeMaturite = pretRecolte</text>
+<text x="12.0" y="187.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">statutTraitement = &quot;en attente&quot;</text>
+<path fill="none" stroke="#b7791f" d="M12.0,120.5H178.0Q184.0,120.5 184.0,126.5V191.5Q184.0,197.5 178.0,197.5H12.0Q6.0,197.5 6.0,191.5V126.5Q6.0,120.5 12.0,120.5Z"/></g>
+<g class="node"><title>k</title>
+<path fill="#ffffff" stroke="none" d="M491.0,6.0H590.0Q596.0,6.0 596.0,12.0V66.0Q596.0,72.0 590.0,72.0H491.0Q485.0,72.0 485.0,66.0V12.0Q485.0,6.0 491.0,6.0Z"/>
+<clipPath id="c_s1_k"><path d="M491.0,6.0H590.0Q596.0,6.0 596.0,12.0V66.0Q596.0,72.0 590.0,72.0H491.0Q485.0,72.0 485.0,66.0V12.0Q485.0,6.0 491.0,6.0Z"/></clipPath><g clip-path="url(#c_s1_k)">
+<rect x="485.0" y="6.0" width="111" height="22" fill="#2c6e91"/>
+</g>
+<text x="540.5" y="20.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">karim : Agriculteur</text>
+<text x="491.0" y="40.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nom = &quot;Hamdi&quot;</text>
+<text x="491.0" y="51.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">prenom = &quot;Karim&quot;</text>
+<text x="491.0" y="62.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">aCarteFellah = vrai</text>
+<path fill="none" stroke="#2c6e91" d="M491.0,6.0H590.0Q596.0,6.0 596.0,12.0V66.0Q596.0,72.0 590.0,72.0H491.0Q485.0,72.0 485.0,66.0V12.0Q485.0,6.0 491.0,6.0Z"/></g>
+<g class="node"><title>c</title>
+<path fill="#ffffff" stroke="none" d="M854.0,17.0H1022.0Q1028.0,17.0 1028.0,23.0V55.0Q1028.0,61.0 1022.0,61.0H854.0Q848.0,61.0 848.0,55.0V23.0Q848.0,17.0 854.0,17.0Z"/>
+<clipPath id="c_s1_c"><path d="M854.0,17.0H1022.0Q1028.0,17.0 1028.0,23.0V55.0Q1028.0,61.0 1022.0,61.0H854.0Q848.0,61.0 848.0,55.0V23.0Q848.0,17.0 854.0,17.0Z"/></clipPath><g clip-path="url(#c_s1_c)">
+<rect x="848.0" y="17.0" width="180" height="22" fill="#2c6e91"/>
+</g>
+<text x="938.0" y="31.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">carte_karim : Carte</text>
+<text x="854.0" y="51.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">numeroCarte = &quot;CF-12-2024-karim&quot;</text>
+<path fill="none" stroke="#2c6e91" d="M854.0,17.0H1022.0Q1028.0,17.0 1028.0,23.0V55.0Q1028.0,61.0 1022.0,61.0H854.0Q848.0,61.0 848.0,55.0V23.0Q848.0,17.0 854.0,17.0Z"/></g>
+<g class="node"><title>p</title>
+<path fill="#ffffff" stroke="none" d="M490.0,94.5H591.0Q597.0,94.5 597.0,100.5V143.5Q597.0,149.5 591.0,149.5H490.0Q484.0,149.5 484.0,143.5V100.5Q484.0,94.5 490.0,94.5Z"/>
+<clipPath id="c_s1_p"><path d="M490.0,94.5H591.0Q597.0,94.5 597.0,100.5V143.5Q597.0,149.5 591.0,149.5H490.0Q484.0,149.5 484.0,143.5V100.5Q484.0,94.5 490.0,94.5Z"/></clipPath><g clip-path="url(#c_s1_p)">
+<rect x="484.0" y="94.5" width="113" height="22" fill="#6b5b95"/>
+</g>
+<text x="540.5" y="109.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">parcelle1 : Parcelle</text>
+<text x="490.0" y="128.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">latitude = 35.166</text>
+<text x="490.0" y="139.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">longitude = 8.034</text>
+<path fill="none" stroke="#6b5b95" d="M490.0,94.5H591.0Q597.0,94.5 597.0,100.5V143.5Q597.0,149.5 591.0,149.5H490.0Q484.0,149.5 484.0,143.5V100.5Q484.0,94.5 490.0,94.5Z"/></g>
+<g class="node"><title>cu</title>
+<path fill="#ffffff" stroke="none" d="M866.0,155.5H1010.0Q1016.0,155.5 1016.0,161.5V172.5Q1016.0,178.5 1010.0,178.5H866.0Q860.0,178.5 860.0,172.5V161.5Q860.0,155.5 866.0,155.5Z"/>
+<clipPath id="c_s1_cu"><path d="M866.0,155.5H1010.0Q1016.0,155.5 1016.0,161.5V172.5Q1016.0,178.5 1010.0,178.5H866.0Q860.0,178.5 860.0,172.5V161.5Q860.0,155.5 866.0,155.5Z"/></clipPath><g clip-path="url(#c_s1_cu)">
+<rect x="860.0" y="155.5" width="156" height="22" fill="#3f7d3a"/>
+</g>
+<text x="938.0" y="170.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">culture_BleDur_P1 : BleDur</text>
+<path fill="none" stroke="#3f7d3a" d="M866.0,155.5H1010.0Q1016.0,155.5 1016.0,161.5V172.5Q1016.0,178.5 1010.0,178.5H866.0Q860.0,178.5 860.0,172.5V161.5Q860.0,155.5 866.0,155.5Z"/></g>
+<g class="node"><title>co</title>
+<path fill="#ffffff" stroke="none" d="M879.0,104.5H997.0Q1003.0,104.5 1003.0,110.5V121.5Q1003.0,127.5 997.0,127.5H879.0Q873.0,127.5 873.0,121.5V110.5Q873.0,104.5 879.0,104.5Z"/>
+<clipPath id="c_s1_co"><path d="M879.0,104.5H997.0Q1003.0,104.5 1003.0,110.5V121.5Q1003.0,127.5 997.0,127.5H879.0Q873.0,127.5 873.0,121.5V110.5Q873.0,104.5 879.0,104.5Z"/></clipPath><g clip-path="url(#c_s1_co)">
+<rect x="873.0" y="104.5" width="130" height="22" fill="#6b5b95"/>
+</g>
+<text x="938.0" y="119.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">Bir El Ater : Commune</text>
+<path fill="none" stroke="#6b5b95" d="M879.0,104.5H997.0Q1003.0,104.5 1003.0,110.5V121.5Q1003.0,127.5 997.0,127.5H879.0Q873.0,127.5 873.0,121.5V110.5Q873.0,104.5 879.0,104.5Z"/></g>
+<g class="node"><title>w</title>
+<path fill="#ffffff" stroke="none" d="M1152.0,182.0H1242.0Q1248.0,182.0 1248.0,188.0V220.0Q1248.0,226.0 1242.0,226.0H1152.0Q1146.0,226.0 1146.0,220.0V188.0Q1146.0,182.0 1152.0,182.0Z"/>
+<clipPath id="c_s1_w"><path d="M1152.0,182.0H1242.0Q1248.0,182.0 1248.0,188.0V220.0Q1248.0,226.0 1242.0,226.0H1152.0Q1146.0,226.0 1146.0,220.0V188.0Q1146.0,182.0 1152.0,182.0Z"/></clipPath><g clip-path="url(#c_s1_w)">
+<rect x="1146.0" y="182.0" width="102" height="22" fill="#6b5b95"/>
+</g>
+<text x="1197.0" y="196.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">Tébessa : Wilaya</text>
+<text x="1152.0" y="216.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">codeWilaya = 12</text>
+<path fill="none" stroke="#6b5b95" d="M1152.0,182.0H1242.0Q1248.0,182.0 1248.0,188.0V220.0Q1248.0,226.0 1242.0,226.0H1152.0Q1146.0,226.0 1146.0,220.0V188.0Q1146.0,182.0 1152.0,182.0Z"/></g>
+<g class="node"><title>o</title>
+<path fill="#ffffff" stroke="none" d="M692.0,215.5H809.0Q815.0,215.5 815.0,221.5V232.5Q815.0,238.5 809.0,238.5H692.0Q686.0,238.5 686.0,232.5V221.5Q686.0,215.5 692.0,215.5Z"/>
+<clipPath id="c_s1_o"><path d="M692.0,215.5H809.0Q815.0,215.5 815.0,221.5V232.5Q815.0,238.5 809.0,238.5H692.0Q686.0,238.5 686.0,232.5V221.5Q686.0,215.5 692.0,215.5Z"/></clipPath><g clip-path="url(#c_s1_o)">
+<rect x="686.0" y="215.5" width="129" height="22" fill="#a23b3b"/>
+</g>
+<text x="750.5" y="230.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">CCLS Tébessa : CCLS</text>
+<path fill="none" stroke="#a23b3b" d="M692.0,215.5H809.0Q815.0,215.5 815.0,221.5V232.5Q815.0,238.5 809.0,238.5H692.0Q686.0,238.5 686.0,232.5V221.5Q686.0,215.5 692.0,215.5Z"/></g>
+<g class="node"><title>m</title>
+<path fill="#ffffff" stroke="none" d="M434.0,171.5H647.0Q653.0,171.5 653.0,177.5V188.5Q653.0,194.5 647.0,194.5H434.0Q428.0,194.5 428.0,188.5V177.5Q428.0,171.5 434.0,171.5Z"/>
+<clipPath id="c_s1_m"><path d="M434.0,171.5H647.0Q653.0,171.5 653.0,177.5V188.5Q653.0,194.5 647.0,194.5H434.0Q428.0,194.5 428.0,188.5V177.5Q428.0,171.5 434.0,171.5Z"/></clipPath><g clip-path="url(#c_s1_m)">
+<rect x="428.0" y="171.5" width="225" height="22" fill="#5a6b73"/>
+</g>
+<text x="540.5" y="186.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">moissonneuse1 : MoissonneuseBatteuse</text>
+<path fill="none" stroke="#5a6b73" d="M434.0,171.5H647.0Q653.0,171.5 653.0,177.5V188.5Q653.0,194.5 647.0,194.5H434.0Q428.0,194.5 428.0,188.5V177.5Q428.0,171.5 434.0,171.5Z"/></g>
+<text x="306.0" y="73.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">faitePar</text>
+<text x="306.0" y="73.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">faitePar</text>
+<text x="306.0" y="134.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">concerneParcelle</text>
+<text x="306.0" y="134.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">concerneParcelle</text>
+<text x="306.0" y="188.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">traiteePar  (inférée)</text>
+<text x="306.0" y="188.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">traiteePar  (inférée)</text>
+<text x="306.0" y="165.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">machineCompatibleSuggeree  (inférée)</text>
+<text x="306.0" y="165.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">machineCompatibleSuggeree  (inférée)</text>
+<text x="750.5" y="37.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">possedeCarte</text>
+<text x="750.5" y="37.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">possedeCarte</text>
+<text x="750.5" y="138.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">cultiveeEn</text>
+<text x="750.5" y="138.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">cultiveeEn</text>
+<text x="750.5" y="116.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">situeeDans</text>
+<text x="750.5" y="116.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">situeeDans</text>
+<text x="1087.0" y="155.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dansWilaya</text>
+<text x="1087.0" y="155.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">dansWilaya</text>
+<text x="938.0" y="211.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">couvreWilaya</text>
+<text x="938.0" y="211.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">couvreWilaya</text>
+<text x="750.5" y="184.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">moissonCompatibleAvec</text>
+<text x="750.5" y="184.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">moissonCompatibleAvec</text>
+</svg>
+
+</div></div>
+<div class="card"><h3><span class="tag" style="background:#a23b3b">Sans carte fellah</span>Yamina déclare sa production</h3><ol class="steps"><li><b>Saisie</b><span>Yamina, sans carte fellah, utilise « déclaration de production » : mêmes champs (dont le stade de maturité du grain, « complet »), plus la quantité estimée (300 qx).</span></li><li><b>Enregistrement</b><span>Création de l’<code>Agriculteur</code> (<code>aCarteFellah = faux</code>), de la <code>Parcelle</code> (culture <code>Orge</code>) et de la <code>DeclarationProduction</code>.</span></li><li><b>Inférence</b><span>Le raisonneur déduit l’organisme compétent à partir de la wilaya (<code>traiteePar</code>) : ici la DSA, qui traite toutes les déclarations.</span></li><li><b>Traitement</b><span>Le responsable des services agricoles consulte la déclaration depuis son espace dédié.</span></li></ol><div class="scroll"><svg style="width:100%;height:auto;min-width:900px" viewBox="0 0 1038.0 201.5" xmlns="http://www.w3.org/2000/svg">
+<g class="edge"><title>d→y</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M209.3,95.3 C256.2,82.8 310.9,68.3 353.0,57.2"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="362.9,54.5 355.2,60.5 356.6,56.2 353.2,53.2"/>
+</g>
+<g class="edge"><title>d→p</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M209.3,122.0 C257.1,122.0 313.0,122.0 355.4,122.0"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="365.6,122.0 356.6,125.8 359.1,122.0 356.6,118.2"/>
+</g>
+<g class="edge"><title>d→o</title><path fill="none" stroke="#8a4b00" stroke-width="1.2" stroke-dasharray="5,2" d="M209.3,138.5 C256.0,145.8 312.3,154.3 363.0,161.0 C410.2,167.2 463.6,173.1 504.6,177.3"/>
+<polygon fill="#8a4b00" stroke="#8a4b00" stroke-width="1" points="514.7,178.4 505.4,181.2 508.2,177.7 506.1,173.7"/>
+</g>
+<g class="edge"><title>p→cu</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M479.2,117.2 C529.4,112.9 603.7,106.5 659.6,101.7"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="669.8,100.8 661.2,105.3 663.4,101.3 660.5,97.8"/>
+</g>
+<g class="edge"><title>p→co</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M479.1,128.7 C490.9,130.0 503.4,131.2 515.0,132.0 C560.8,135.3 612.1,137.3 653.8,138.4"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="663.9,138.7 654.8,142.3 657.4,138.5 655.0,134.7"/>
+</g>
+<g class="edge"><title>co→w</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M812.3,147.6 C846.6,151.2 887.1,155.4 919.7,158.7"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="929.9,159.8 920.6,162.7 923.5,159.1 921.4,155.1"/>
+</g>
+<g class="edge"><title>o→w</title><path fill="none" stroke="#2c6e91" stroke-width="1.2" d="M631.2,181.4 C679.4,179.2 750.2,175.9 812.0,173.0 C847.7,171.3 887.6,169.4 919.6,167.9"/>
+<polygon fill="#2c6e91" stroke="#2c6e91" stroke-width="1" points="929.6,167.4 920.8,171.6 923.1,167.7 920.5,164.1"/>
+</g>
+<g class="node"><title>d</title>
+<path fill="#ffffff" stroke="none" d="M12.0,78.0H203.0Q209.0,78.0 209.0,84.0V160.0Q209.0,166.0 203.0,166.0H12.0Q6.0,166.0 6.0,160.0V84.0Q6.0,78.0 12.0,78.0Z"/>
+<clipPath id="c_s2_d"><path d="M12.0,78.0H203.0Q209.0,78.0 209.0,84.0V160.0Q209.0,166.0 203.0,166.0H12.0Q6.0,166.0 6.0,160.0V84.0Q6.0,78.0 12.0,78.0Z"/></clipPath><g clip-path="url(#c_s2_d)">
+<rect x="6.0" y="78.0" width="203" height="22" fill="#b7791f"/>
+</g>
+<text x="107.5" y="92.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">declaration1 : DeclarationProduction</text>
+<text x="12.0" y="112.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">referenceSuivi = &quot;DECL-2026-0001&quot;</text>
+<text x="12.0" y="123.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">superficieHa = 25</text>
+<text x="12.0" y="134.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">quantiteEstimeeQx = 300</text>
+<text x="12.0" y="145.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">stadeMaturite = complet</text>
+<text x="12.0" y="156.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">statutTraitement = &quot;en attente&quot;</text>
+<path fill="none" stroke="#b7791f" d="M12.0,78.0H203.0Q209.0,78.0 209.0,84.0V160.0Q209.0,166.0 203.0,166.0H12.0Q6.0,166.0 6.0,160.0V84.0Q6.0,78.0 12.0,78.0Z"/></g>
+<g class="node"><title>y</title>
+<path fill="#ffffff" stroke="none" d="M369.0,6.0H476.0Q482.0,6.0 482.0,12.0V66.0Q482.0,72.0 476.0,72.0H369.0Q363.0,72.0 363.0,66.0V12.0Q363.0,6.0 369.0,6.0Z"/>
+<clipPath id="c_s2_y"><path d="M369.0,6.0H476.0Q482.0,6.0 482.0,12.0V66.0Q482.0,72.0 476.0,72.0H369.0Q363.0,72.0 363.0,66.0V12.0Q363.0,6.0 369.0,6.0Z"/></clipPath><g clip-path="url(#c_s2_y)">
+<rect x="363.0" y="6.0" width="119" height="22" fill="#2c6e91"/>
+</g>
+<text x="422.5" y="20.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">yamina : Agriculteur</text>
+<text x="369.0" y="40.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">nom = &quot;Boudiaf&quot;</text>
+<text x="369.0" y="51.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">prenom = &quot;Yamina&quot;</text>
+<text x="369.0" y="62.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">aCarteFellah = faux</text>
+<path fill="none" stroke="#2c6e91" d="M369.0,6.0H476.0Q482.0,6.0 482.0,12.0V66.0Q482.0,72.0 476.0,72.0H369.0Q363.0,72.0 363.0,66.0V12.0Q363.0,6.0 369.0,6.0Z"/></g>
+<g class="node"><title>p</title>
+<path fill="#ffffff" stroke="none" d="M372.0,94.5H473.0Q479.0,94.5 479.0,100.5V143.5Q479.0,149.5 473.0,149.5H372.0Q366.0,149.5 366.0,143.5V100.5Q366.0,94.5 372.0,94.5Z"/>
+<clipPath id="c_s2_p"><path d="M372.0,94.5H473.0Q479.0,94.5 479.0,100.5V143.5Q479.0,149.5 473.0,149.5H372.0Q366.0,149.5 366.0,143.5V100.5Q366.0,94.5 372.0,94.5Z"/></clipPath><g clip-path="url(#c_s2_p)">
+<rect x="366.0" y="94.5" width="113" height="22" fill="#6b5b95"/>
+</g>
+<text x="422.5" y="109.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">parcelle2 : Parcelle</text>
+<text x="372.0" y="128.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">latitude = 35.424</text>
+<text x="372.0" y="139.5" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">longitude = 7.881</text>
+<path fill="none" stroke="#6b5b95" d="M372.0,94.5H473.0Q479.0,94.5 479.0,100.5V143.5Q479.0,149.5 473.0,149.5H372.0Q366.0,149.5 366.0,143.5V100.5Q366.0,94.5 372.0,94.5Z"/></g>
+<g class="node"><title>cu</title>
+<path fill="#ffffff" stroke="none" d="M676.0,83.5H800.0Q806.0,83.5 806.0,89.5V100.5Q806.0,106.5 800.0,106.5H676.0Q670.0,106.5 670.0,100.5V89.5Q670.0,83.5 676.0,83.5Z"/>
+<clipPath id="c_s2_cu"><path d="M676.0,83.5H800.0Q806.0,83.5 806.0,89.5V100.5Q806.0,106.5 800.0,106.5H676.0Q670.0,106.5 670.0,100.5V89.5Q670.0,83.5 676.0,83.5Z"/></clipPath><g clip-path="url(#c_s2_cu)">
+<rect x="670.0" y="83.5" width="136" height="22" fill="#3f7d3a"/>
+</g>
+<text x="738.0" y="98.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">culture_Orge_P2 : Orge</text>
+<path fill="none" stroke="#3f7d3a" d="M676.0,83.5H800.0Q806.0,83.5 806.0,89.5V100.5Q806.0,106.5 800.0,106.5H676.0Q670.0,106.5 670.0,100.5V89.5Q670.0,83.5 676.0,83.5Z"/></g>
+<g class="node"><title>co</title>
+<path fill="#ffffff" stroke="none" d="M670.0,128.5H806.0Q812.0,128.5 812.0,134.5V145.5Q812.0,151.5 806.0,151.5H670.0Q664.0,151.5 664.0,145.5V134.5Q664.0,128.5 670.0,128.5Z"/>
+<clipPath id="c_s2_co"><path d="M670.0,128.5H806.0Q812.0,128.5 812.0,134.5V145.5Q812.0,151.5 806.0,151.5H670.0Q664.0,151.5 664.0,145.5V134.5Q664.0,128.5 670.0,128.5Z"/></clipPath><g clip-path="url(#c_s2_co)">
+<rect x="664.0" y="128.5" width="148" height="22" fill="#6b5b95"/>
+</g>
+<text x="738.0" y="143.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">El Hammamet : Commune</text>
+<path fill="none" stroke="#6b5b95" d="M670.0,128.5H806.0Q812.0,128.5 812.0,134.5V145.5Q812.0,151.5 806.0,151.5H670.0Q664.0,151.5 664.0,145.5V134.5Q664.0,128.5 670.0,128.5Z"/></g>
+<g class="node"><title>w</title>
+<path fill="#ffffff" stroke="none" d="M936.0,143.0H1026.0Q1032.0,143.0 1032.0,149.0V181.0Q1032.0,187.0 1026.0,187.0H936.0Q930.0,187.0 930.0,181.0V149.0Q930.0,143.0 936.0,143.0Z"/>
+<clipPath id="c_s2_w"><path d="M936.0,143.0H1026.0Q1032.0,143.0 1032.0,149.0V181.0Q1032.0,187.0 1026.0,187.0H936.0Q930.0,187.0 930.0,181.0V149.0Q930.0,143.0 936.0,143.0Z"/></clipPath><g clip-path="url(#c_s2_w)">
+<rect x="930.0" y="143.0" width="102" height="22" fill="#6b5b95"/>
+</g>
+<text x="981.0" y="157.5" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">Tébessa : Wilaya</text>
+<text x="936.0" y="177.0" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="10">codeWilaya = 12</text>
+<path fill="none" stroke="#6b5b95" d="M936.0,143.0H1026.0Q1032.0,143.0 1032.0,149.0V181.0Q1032.0,187.0 1026.0,187.0H936.0Q930.0,187.0 930.0,181.0V149.0Q930.0,143.0 936.0,143.0Z"/></g>
+<g class="node"><title>o</title>
+<path fill="#ffffff" stroke="none" d="M521.0,172.5H625.0Q631.0,172.5 631.0,178.5V189.5Q631.0,195.5 625.0,195.5H521.0Q515.0,195.5 515.0,189.5V178.5Q515.0,172.5 521.0,172.5Z"/>
+<clipPath id="c_s2_o"><path d="M521.0,172.5H625.0Q631.0,172.5 631.0,178.5V189.5Q631.0,195.5 625.0,195.5H521.0Q515.0,195.5 515.0,189.5V178.5Q515.0,172.5 521.0,172.5Z"/></clipPath><g clip-path="url(#c_s2_o)">
+<rect x="515.0" y="172.5" width="116" height="22" fill="#a23b3b"/>
+</g>
+<text x="573.0" y="187.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-decoration="underline">DSA Tébessa : DSA</text>
+<path fill="none" stroke="#a23b3b" d="M521.0,172.5H625.0Q631.0,172.5 631.0,178.5V189.5Q631.0,195.5 625.0,195.5H521.0Q515.0,195.5 515.0,189.5V178.5Q515.0,172.5 521.0,172.5Z"/></g>
+<text x="286.0" y="62.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">faitePar</text>
+<text x="286.0" y="62.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">faitePar</text>
+<text x="286.0" y="120.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">concerneParcelle</text>
+<text x="286.0" y="120.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">concerneParcelle</text>
+<text x="286.0" y="142.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">traiteePar  (inférée)</text>
+<text x="286.0" y="142.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#8a4b00">traiteePar  (inférée)</text>
+<text x="573.0" y="103.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">cultiveeEn</text>
+<text x="573.0" y="103.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">cultiveeEn</text>
+<text x="573.0" y="130.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">situeeDans</text>
+<text x="573.0" y="130.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">situeeDans</text>
+<text x="871.0" y="149.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">dansWilaya</text>
+<text x="871.0" y="149.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">dansWilaya</text>
+<text x="738.0" y="171.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">couvreWilaya</text>
+<text x="738.0" y="171.0" text-anchor="middle" font-family="Helvetica,DejaVu Sans,sans-serif" font-size="9" fill="#2c6e91">couvreWilaya</text>
+</svg>
+</div></div>
+<div class="card"><h3>Règle de cohérence</h3><p style="margin:6px 0;color:var(--mut)"><b>Affectation :</b> une déclaration de production est traitée par la DSA ; une demande de moissonneuse par la CCLS ou AGRODRIVE.</p><p style="margin:6px 0;color:var(--mut)">Un agriculteur avec carte ne dépose que des demandes de moissonneuse ; un agriculteur sans carte ne dépose que des déclarations de production. Si Karim déposait une déclaration, ou Yamina une demande, la restriction <code>∀ faitePar : aCarteFellah</code> serait violée et le raisonneur signalerait l’incohérence.</p><p style="margin:6px 0;color:var(--mut)"><b>Carte :</b> à chaque demande, l’agriculteur saisit son <code>numeroCarte</code> ; le raisonneur vérifie qu’une <code>Carte</code> est <b>déjà recensée dans l’ABox</b> avec les <b>mêmes informations</b> (nom, prénom, téléphone) — une carte inconnue, révoquée (invalide) ou des informations divergentes est refusée ; un numéro recensé deux fois (titre unique) est détecté.</p><p style="margin:6px 0;color:var(--mut)"><b>Décisions de l’administrateur :</b> affectation d’une machine (<code>machineAffectee</code>), reprise de la machine (<code>machineReprise</code>), motif de rejet d’un dossier (<code>motifRejet</code>), révocation d’une carte (<code>carteRevoquee</code>), retrait d’une machine du parc (<code>machineSupprimee</code>) et conversion d’une déclaration en demande quand une carte est attribuée (<code>declarationConvertie</code>). Ces informations sont assertées, jamais inférées.</p></div>
+</div></main>
+<div class="wrap"><footer>Diagrammes d’instances : flèches pleines = relations saisies ; flèches en tirets = relations inférées par le raisonneur.</footer></div></body></html>

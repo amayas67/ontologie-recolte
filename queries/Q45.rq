@@ -1,0 +1,17 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q45 — TRAVAIL RÉALISÉ par machine AFFECTÉE : pour chaque machine portant
+# au moins une DÉCISION admin (rec:machineAffectee — affectation définitive,
+# jamais inférée), le nombre de dossiers traités, la surface totale
+# moissonnée (SUM des hectares) et la fenêtre de campagne (première et
+# dernière date d'opération, MIN/MAX) — le suivi d'exploitation du parc.
+SELECT ?machine (COUNT(?op) AS ?nbDossiers) (SUM(?sup) AS ?surfaceHa)
+       (MIN(?date) AS ?premiere) (MAX(?date) AS ?derniere)
+WHERE {
+  ?op rec:machineAffectee ?m ;
+      rec:superficieHa ?sup ;
+      rec:dateOperation ?date .
+  ?m rec:nomMachine ?machine .
+}
+GROUP BY ?machine
+ORDER BY DESC(?surfaceHa)

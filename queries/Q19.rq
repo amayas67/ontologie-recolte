@@ -1,0 +1,13 @@
+# Q19 — Parcelles SANS coordonnées GPS (contrôle de qualité des données).
+# Révision demandée : le GPS d'une parcelle est OBLIGATOIRE (latitude et
+# longitude [1..1] — axiome minCardinality de la TBox + SHACL ParcelleShape).
+# Ce contrôle doit donc rester VIDE : toute ligne serait une parcelle
+# incomplète (impossible via le formulaire, détectable via /sparql).
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?parcelle ?commune
+WHERE {
+  ?p a rec:Parcelle ; rdfs:label ?parcelle ; rec:situeeDans ?c .
+  ?c rec:nomZone ?commune .
+  FILTER NOT EXISTS { ?p rec:latitude ?lat }
+}
+ORDER BY ?commune ?parcelle

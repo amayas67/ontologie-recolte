@@ -1,0 +1,47 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q56 — requête FÉDÉRÉE DBpedia (machines et cultures alignées) : les
+# libellés FR / EN / AR de chaque article encyclopédique aligné
+# (skos:exactMatch, URIs vérifiées le 30/11/2026 — ex. Trailer_(vehicle)
+# retenu, le film écarté) : la même machine se nomme « moissonneuse-
+# batteuse » (fr), « combine harvester » (en) et « حصادة دارسة » (ar).
+#
+# NOTE TECHNIQUE (07/12) : les IRIs cibles sont bornées par un bloc VALUES
+# INLINE dans le SERVICE — le push-down automatique de rdflib n'envoie
+# qu'une seule liaison quand la variable locale est multi-valuée (le
+# concept a AUSSI des exactMatch AGROVOC : c'est un concept AGROVOC qui
+# partait au SERVICE, d'où 0 ligne) ; et le FILTER(STRSTARTS) préfixe
+# n'est pas fiable sur l'endpoint DBpedia (entités omises). Le VALUES
+# explicite corrige les deux.
+#
+# GESTION D'ERREURS / REPLI :
+#   - en cas d'indisponibilité la requête est tolérée hors ligne (FEDEREES,
+#     build_and_run.py) ;
+#   - repli local : Q34/Q54 donnent l'inventaire complet des alignements
+#     sans réseau (les URIs alignées restent dans le graphe local).
+# En ligne : 1 ligne par (concept aligné, langue disponible).
+SELECT ?concept ?libelle ?dbpedia ?langue ?libelleExterne WHERE {
+  SERVICE <https://dbpedia.org/sparql> {
+    ?dbpedia rdfs:label ?libelleExterne .
+    FILTER(LANG(?libelleExterne) IN ("fr", "en", "ar"))
+    VALUES ?dbpedia {
+      <http://dbpedia.org/resource/Durum>
+      <http://dbpedia.org/resource/Bread_wheat>
+      <http://dbpedia.org/resource/Barley>
+      <http://dbpedia.org/resource/Oat>
+      <http://dbpedia.org/resource/Triticale>
+      <http://dbpedia.org/resource/Combine_harvester>
+      <http://dbpedia.org/resource/Tractor>
+      <http://dbpedia.org/resource/Baler>
+      <http://dbpedia.org/resource/Trailer_(vehicle)>
+    }
+  }
+  ?concept a <http://www.w3.org/2002/07/owl#Class> ;
+           rdfs:label ?libelle ;
+           skos:exactMatch ?dbpedia .
+  FILTER EXISTS { [] a ?concept }
+  BIND(LANG(?libelleExterne) AS ?langue)
+}
+ORDER BY ?libelle ?langue

@@ -1,0 +1,15 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q2 — Déclarations de production des agriculteurs SANS carte fellah
+# (champ aCarteFellah = faux), avec quantité et wilaya.
+SELECT ?declaration ?agriculteur ?quantite ?wilaya WHERE {
+  ?declaration a rec:DeclarationProduction .
+  ?declaration rec:faitePar ?a .
+  ?a rec:aCarteFellah false . ?a rec:nom ?agriculteur .
+  ?declaration rec:quantiteEstimeeQx ?quantite .
+  ?declaration rec:concerneParcelle ?p . ?p rec:situeeDans ?c . ?c rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+}

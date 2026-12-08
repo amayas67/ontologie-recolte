@@ -1,0 +1,6 @@
+# Ontologie « Récolte » — dépendances Python (M2 SII)
+# Python >= 3.8 recommandé.
+rdflib>=7.0
+owlrl>=6.0
+flask>=3.0
+gunicorn>=21.0   # serveur WSGI de production (mode « réel », voir Dockerfile)

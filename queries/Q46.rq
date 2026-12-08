@@ -1,0 +1,23 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q46 — AGRICULTEURS PRÉSENTS DANS PLUSIEURS WILAYAS : ceux dont les dossiers
+# (demandes et/ou déclarations) couvrent des parcelles situées dans des
+# wilayas DIFFÉRENTES (COUNT DISTINCT sur la chaîne concerneParcelle ∘
+# situeeDans ∘ dansWilaya, HAVING >= 2, GROUP_CONCAT des wilayas). Utile au
+# suivi : un même agriculteur peut relever de DEUX organismes différents
+# selon la wilaya de la parcelle (l'affectation se décide dossier par
+# dossier).
+SELECT ?agriculteur (COUNT(DISTINCT ?wilaya) AS ?nbWilayas)
+       (GROUP_CONCAT(DISTINCT ?wilaya ; separator=" ; ") AS ?wilayas)
+WHERE {
+  ?op rec:faitePar ?a ;
+      rec:concerneParcelle ?p .
+  ?p rec:situeeDans ?c .
+  ?c rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+  ?a rec:nom ?nom ; rec:prenom ?prenom .
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+}
+GROUP BY ?agriculteur
+HAVING(COUNT(DISTINCT ?wilaya) >= 2)
+ORDER BY DESC(?nbWilayas) ?agriculteur
