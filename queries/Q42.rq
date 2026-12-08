@@ -1,0 +1,21 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q42 — DOSSIERS REJETÉS avec leur MOTIF OBLIGATOIRE (rec:motifRejet —
+# saisi par l'organisme traitant au moment du refus, back-office
+# /admin/decision) : qui a déposé, par quel CANAL (demande ou déclaration),
+# la référence de suivi, le motif et l'organisme INFÉRÉ (règle R1/R2 du
+# canal — CCLS/AGRODRIVE pour une demande, DSA pour une déclaration).
+SELECT ?reference ?canal ?agriculteur ?motif ?organisme
+WHERE {
+  ?op rec:statutTraitement "rejetée" ;
+      rec:motifRejet ?motif ;
+      rec:faitePar ?a ;
+      rec:referenceSuivi ?reference .
+  ?a rec:nom ?nom ; rec:prenom ?prenom .
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+  { ?op a rec:DemandeMoisson . BIND("demande" AS ?canal) }
+  UNION
+  { ?op a rec:DeclarationProduction . BIND("déclaration" AS ?canal) }
+  OPTIONAL { ?op rec:traiteePar ?o . ?o rec:nomOrganisme ?organisme }
+}
+ORDER BY ?reference

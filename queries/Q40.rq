@@ -1,0 +1,24 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Q40 — AGRICULTEURS AVEC CARTE FELLAH (individus TITULAIRES, canal n°1
+# « طلب حاصدة دراسة ») : le numéro de leur carte (rec:numeroCarte — celui
+# que le formulaire n°1 vérifie à la soumission), la date de délivrance et le
+# nombre de DEMANDES déposées. Une carte RÉVOQUÉE par l'admin
+# (rec:carteRevoquee — révision 05/12) ne compte pas : son lien
+# possedeCarte/estPorteePar est coupé du graphe vivant (sur l'ABox canonique
+# aucune carte n'est révoquée : la requête liste donc les 16 titulaires).
+SELECT ?agriculteur ?numeroCarte ?dateDelivrance (COUNT(DISTINCT ?demande) AS ?nbDemandes)
+WHERE {
+  ?a a rec:Agriculteur ;
+     rec:nom ?nom ;
+     rec:prenom ?prenom ;
+     rec:possedeCarte ?c .
+  ?c rec:numeroCarte ?numeroCarte ;
+     rec:dateDelivrance ?dateDelivrance .
+  FILTER NOT EXISTS { ?c rec:carteRevoquee "true"^^xsd:boolean }
+  OPTIONAL { ?demande a rec:DemandeMoisson ; rec:faitePar ?a }
+  BIND(CONCAT(?prenom, " ", ?nom) AS ?agriculteur)
+}
+GROUP BY ?agriculteur ?numeroCarte ?dateDelivrance
+ORDER BY ?numeroCarte

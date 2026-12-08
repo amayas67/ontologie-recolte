@@ -1,0 +1,26 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q53 — ONTOLOGIE EXTERNE (Wikidata) : couverture des organismes par wilaya
+# AVEC l'entité Wikidata alignée (owl:sameAs de recolte-alignements.ttl,
+# cibles vérifiées P31 = Q240601 « wilaya d'Algérie » + code P300 DZ-xx).
+# Chaque wilaya couverte par un organisme traitant (CCLS, AGRODRIVE ou DSA)
+# est projetée avec SON QID : l'identifiant externe devient une donnée du
+# tableau de bord métier (jointure locale rec:couvreWilaya ∪ owl:sameAs).
+# Attendu : 20 lignes (couples organisme/wilaya actifs : AGRODRIVE 10,
+# CCLS 2, DSA 8 — 40 dossiers répartis).
+SELECT ?canal ?nom ?wilaya ?qid (COUNT(DISTINCT ?op) AS ?dossiers) WHERE {
+  ?op rec:traiteePar ?organisme ;
+      rec:concerneParcelle/rec:situeeDans/rec:dansWilaya ?wilaya .
+  ?organisme a ?type ;
+             rec:nomOrganisme ?nom ;
+             rec:couvreWilaya ?wilaya .
+  ?wilaya owl:sameAs ?qid ;
+          rec:nomZone ?nomWilaya .
+  FILTER(?type IN (rec:CCLS, rec:AGRODRIVE, rec:DSA))
+  FILTER(STRSTARTS(STR(?qid), "http://www.wikidata.org/entity/"))
+  BIND(IF(?type = rec:DSA, "déclaration (n°2)", "demande (n°1)") AS ?canal)
+}
+GROUP BY ?canal ?nom ?wilaya ?qid
+ORDER BY ?canal ?nom ?wilaya

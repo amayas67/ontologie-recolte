@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# Ontologie : graphe vivant créé à l'exécution du serveur (soumissions hassad)
+recolte_web.ttl
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/

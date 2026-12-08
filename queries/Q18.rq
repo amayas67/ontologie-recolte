@@ -1,0 +1,11 @@
+# Q18 — Agriculteurs ayant DÉPOSÉ PLUSIEURS démarches (HAVING COUNT >= 2)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?agriculteur (COUNT(?op) AS ?nbDemarches)
+       (GROUP_CONCAT(?ref ; separator=", ") AS ?references)
+WHERE {
+  ?op a rec:OperationRecolte ; rec:faitePar ?a ; rec:referenceSuivi ?ref .
+  ?a rec:nom ?agriculteur .
+}
+GROUP BY ?a ?agriculteur
+HAVING (COUNT(?op) >= 2)
+ORDER BY DESC(?nbDemarches) ?agriculteur

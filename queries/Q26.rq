@@ -1,0 +1,11 @@
+# Q26 — Demandes avec DEUX moissonneuses compatibles suggérées (inférées, HAVING >= 2)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?reference (COUNT(?m) AS ?nbMachines)
+       (GROUP_CONCAT(?nom ; separator=" + ") AS ?machines)
+WHERE {
+  ?d a rec:DemandeMoisson ; rec:referenceSuivi ?reference ; rec:machineCompatibleSuggeree ?m .
+  ?m rec:nomMachine ?nom .
+}
+GROUP BY ?d ?reference
+HAVING (COUNT(?m) >= 2)
+ORDER BY ?reference

@@ -1,0 +1,12 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q3 — Parcelles cultivées en blé dur : commune et wilaya via la chaîne
+# spatiale situeeDans → dansWilaya.
+SELECT ?parcelle ?commune ?wilaya WHERE {
+  ?parcelle rec:cultiveeEn ?cu . ?cu a rec:BleDur .
+  ?parcelle rec:situeeDans ?c . ?c rec:nomZone ?commune .
+  ?c rec:dansWilaya ?z . ?z rec:nomZone ?wilaya .
+}

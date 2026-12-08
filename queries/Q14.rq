@@ -1,0 +1,12 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q14 — Parcelles géolocalisées (GPS optionnel du formulaire) : commune,
+# wilaya, latitude, longitude.
+SELECT ?parcelle ?commune ?wilaya ?latitude ?longitude WHERE {
+  ?p a rec:Parcelle ; rec:latitude ?latitude ; rec:longitude ?longitude .
+  ?p rec:situeeDans ?c . ?c rec:nomZone ?commune ; rec:dansWilaya ?z . ?z rec:nomZone ?wilaya .
+  BIND(?p AS ?parcelle)
+} ORDER BY ?parcelle

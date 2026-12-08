@@ -1,0 +1,12 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q12 — Surface à moissonner par culture (les 5 espèces du formulaire).
+SELECT ?espece (COUNT(?op) AS ?nbOperations) (SUM(?sup) AS ?surfaceTotale) WHERE {
+  ?op rec:concerneParcelle ?p . ?p rec:cultiveeEn ?cu .
+  ?cu a ?espece . ?espece rdfs:subClassOf rec:Culture .
+  FILTER(?espece != rec:Culture)
+  ?op rec:superficieHa ?sup .
+} GROUP BY ?espece ORDER BY DESC(?surfaceTotale)

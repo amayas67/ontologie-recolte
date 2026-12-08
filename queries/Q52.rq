@@ -1,0 +1,25 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Q52 — CONTRÔLE D'INTÉGRITÉ DU CANON (doit rester VIDE sur l'ABox
+# canonique) : aucune carte RÉVOQUÉE (rec:carteRevoquee), déclaration
+# CONVERTIE en demande (rec:declarationConvertie) ni machine REPRISE
+# (rec:machineReprise — l'ADMINISTRATEUR a repris la machine qu'il avait
+# affectée à un agriculteur). Ces marqueurs du back-office
+# (/admin?profil=cartes et /admin?profil=maintenance, révisions 05/12 et
+# 06/12) ne vivent que dans recolte_web.ttl — l'endpoint les applique au
+# graphe VIVANT à chaque chargement sans jamais réécrire recolte.ttl /
+# recolte_infere.ttl. Cette requête reste donc vide ici et se remplit côté
+# console SPARQL de l'endpoint après une révocation, une attribution ou
+# une reprise de machine (cf. tests/test_cartes.py).
+SELECT ?individu ?marqueur
+WHERE {
+  { ?individu rec:carteRevoquee "true"^^xsd:boolean .
+    BIND("carte révoquée" AS ?marqueur) }
+  UNION
+  { ?individu rec:declarationConvertie "true"^^xsd:boolean .
+    BIND("déclaration convertie en demande" AS ?marqueur) }
+  UNION
+  { ?individu rec:machineReprise "true"^^xsd:boolean .
+    BIND("machine reprise par l'administrateur" AS ?marqueur) }
+}

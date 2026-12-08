@@ -1,0 +1,11 @@
+# Q31 — Top 5 des plus grandes superficies (ORDER BY DESC + LIMIT)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?reference ?superficie ?commune ?wilaya
+WHERE {
+  ?op a rec:OperationRecolte ; rec:referenceSuivi ?reference ;
+      rec:superficieHa ?sup ; rec:concerneParcelle ?p .
+  ?p rec:situeeDans ?c . ?c rec:nomZone ?commune ; rec:dansWilaya ?w .
+  ?w rec:nomZone ?wilaya .
+}
+ORDER BY DESC(?sup)
+LIMIT 5

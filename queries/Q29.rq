@@ -1,0 +1,13 @@
+# Q29 — CONTRÔLE DE COHÉRENCE (doit rester VIDE) : un agriculteur avec carte
+#       n'a que des demandes, un agriculteur sans carte n'a que des déclarations
+#       (les règles ∀faitePar du diagramme — 0 ligne = graphe cohérent)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?agriculteur ?carte ?anomalie
+WHERE {
+  ?a a rec:Agriculteur ; rec:nom ?agriculteur ; rec:aCarteFellah ?carte .
+  { ?a ^rec:faitePar ?op . ?op a rec:DemandeMoisson .
+    FILTER(?carte = false) BIND("déclarant MAIS porte une demande" AS ?anomalie) }
+  UNION
+  { ?a ^rec:faitePar ?op . ?op a rec:DeclarationProduction .
+    FILTER(?carte = true) BIND("titulaire MAIS porte une déclaration" AS ?anomalie) }
+}

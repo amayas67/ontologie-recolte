@@ -1,0 +1,10 @@
+# Q21 — Opérations de juin–juillet 2026 (FILTER sur la date, tri chronologique)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?reference ?date ?operation
+WHERE {
+  ?op a rec:OperationRecolte ; rec:referenceSuivi ?reference ;
+      rec:dateOperation ?date .
+  FILTER(?date >= "2026-06-01"^^xsd:date && ?date < "2026-08-01"^^xsd:date)
+  BIND(IF(EXISTS { ?op a rec:DemandeMoisson }, "demande", "déclaration") AS ?operation)
+}
+ORDER BY ?date

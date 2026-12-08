@@ -1,0 +1,15 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q8 — Organisme traitant par canal : CCLS/AGRODRIVE pour les demandes,
+# DSA pour les déclarations (traiteePar INFÉRÉE par les règles R1/R2).
+SELECT ?operation ?canal ?organisme ?typeOrganisme WHERE {
+  { ?operation a rec:DemandeMoisson . BIND("demande" AS ?canal) }
+  UNION
+  { ?operation a rec:DeclarationProduction . BIND("déclaration" AS ?canal) }
+  ?operation rec:traiteePar ?o .
+  ?o rec:nomOrganisme ?organisme ; a ?typeOrganisme .
+  FILTER(?typeOrganisme IN (rec:CCLS, rec:AGRODRIVE, rec:DSA))
+} ORDER BY ?canal ?operation

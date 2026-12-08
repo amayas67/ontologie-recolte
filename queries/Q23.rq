@@ -1,0 +1,14 @@
+# Q23 — Le « ou AGRODRIVE » du diagramme : les 22 wilayas couvertes par AGRODRIVE
+#       (Bordj, Batna + l'extension de 20 wilayas) et les demandes qui y sont
+#       inférées à AGRODRIVE SEUL — règle du 05/12 : EXACTEMENT UN opérateur
+#       par wilaya, la CCLS locale est RETIRÉE des 22 wilayas AGRODRIVE
+#       (Tébessa exclue : scénario 1 « CCLS seule » du diagramme).
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?demande ?wilaya
+WHERE {
+  ?agd a rec:AGRODRIVE ; rec:couvreWilaya ?w .
+  ?w rec:nomZone ?wilaya .
+  ?d a rec:DemandeMoisson ; rec:referenceSuivi ?demande .
+  ?d rec:concerneParcelle ?p . ?p rec:situeeDans ?c . ?c rec:dansWilaya ?w .
+}
+ORDER BY ?wilaya ?demande

@@ -1,0 +1,30 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q55 — requête FÉDÉRÉE Wikidata (COMMUNES) : les communes qui portent des
+# parcelles de l'ABox, avec leur entité Wikidata (owl:sameAs de
+# recolte-alignements.ttl — 1219 communes alignées, cibles vérifiées
+# P31 = Q2989398 « commune of Algeria ») et leur libellé ARABE officiel
+# récupéré en direct du SERVICE query.wikidata.org.
+#
+# GESTION D'ERREURS / REPLI :
+#   - en cas d'indisponibilité (429/timeout, réseau coupé), la requête
+#     échoue sans casser le graphe local — tolérée hors ligne par
+#     build_and_run.py (FEDEREES) ;
+#   - repli local : owl:sameAs + rec:nomZone donnent déjà l'équivalence et
+#     le nom (arabe) sans aucun service distant.
+# En ligne : une ligne par commune exploitée (les parcelles de l'Est).
+SELECT ?commune ?nom ?qid ?nomAr WHERE {
+  ?commune a rec:Commune ;
+           rec:nomZone ?nom .
+  ?p rec:situeeDans ?commune .
+  ?commune owl:sameAs ?qid .
+  FILTER(STRSTARTS(STR(?qid), "http://www.wikidata.org/entity/"))
+  SERVICE <https://query.wikidata.org/sparql> {
+    ?qid rdfs:label ?nomAr .
+    FILTER(LANG(?nomAr) = "ar")
+  }
+}
+GROUP BY ?commune ?nom ?qid ?nomAr
+ORDER BY ?nom

@@ -1,0 +1,10 @@
+# Q17 — Plus grande superficie demandée/déclarée par wilaya (MAX)
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?wilaya (MAX(?sup) AS ?superficieMax) (COUNT(?op) AS ?dossiers)
+WHERE {
+  ?op a rec:OperationRecolte ; rec:concerneParcelle ?p ; rec:superficieHa ?sup .
+  ?p rec:situeeDans ?c . ?c rec:dansWilaya ?w .
+  ?w rec:nomZone ?wilaya .
+}
+GROUP BY ?w ?wilaya
+ORDER BY DESC(?superficieMax)

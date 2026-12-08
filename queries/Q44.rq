@@ -1,0 +1,17 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q44 — DÉCLARATIONS par stade de maturité (le MIROIR de Q11 pour le canal
+# n°2) : révision du 05/12 — le formulaire n°2 « التصريح بالإنتاج » collecte
+# désormais le champ « مرحلة نضج الحبوب » comme le n°1 (stadeMaturite [1..1]
+# sur OperationRecolte). Nombre de déclarations et quantité totale déclarée
+# (SUM des quintaux) par stade. Ce stade est CONSERVÉ quand l'admin attribue
+# une carte au déclarant et convertit sa déclaration en demande
+# (rec:declarationConvertie).
+SELECT ?stade (COUNT(?d) AS ?nbDeclarations) (SUM(?quantite) AS ?quantiteTotaleQx)
+WHERE {
+  ?d a rec:DeclarationProduction ;
+     rec:stadeMaturite ?stade ;
+     rec:quantiteEstimeeQx ?quantite .
+}
+GROUP BY ?stade
+ORDER BY DESC(?nbDeclarations)

@@ -1,0 +1,17 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# Q4 — Alignements Web sémantique de l'ontologie : skos:exactMatch /
+# skos:closeMatch / skos:related vers DBpedia, AGROVOC et Wikidata.
+# Chaque URI distante a été vérifiée le 30/11/2026 (existence, libellés fr/en,
+# portée — voir CORRESPONDANCES-EXTERNES.md). owl:sameAs (individus wilaya) et
+# rdfs:seeAlso (documentaire) sont comptés dans Q33.
+# Attendu : 28 lignes — 22 exactMatch (6 DBpedia d'origine + 11 AGROVOC
+# + 2 Wikidata + 3 DBpedia machines) + 5 closeMatch (3 AGROVOC + 2 Wikidata)
+# + 1 related (récolte, Wikidata).
+SELECT ?concept ?type ?ressource WHERE {
+  ?concept ?type ?ressource .
+  FILTER(?type IN (skos:exactMatch, skos:closeMatch, skos:related))
+}
+ORDER BY ?concept

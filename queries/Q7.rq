@@ -1,0 +1,21 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q7 — Machines compatibles SUGGÉRÉES par le RAISONNEUR (aucune
+# machineCompatibleSuggeree n'est assertée) : opération, culture de la
+# parcelle, LISTE des machines suggérées.
+# CORRECTIF du 06/12 (v2, demande de l'utilisateur) : UNE SEULE LIGNE PAR
+# OPÉRATION — les machines sont AGRÉGÉES en LISTE (GROUP_CONCAT + COUNT,
+# même agrégat que Q1/Q26). Avant, une ligne par machine répétait
+# l'opération autant de fois qu'il y a de machines compatibles.
+SELECT ?operation ?culture
+       (COUNT(?m) AS ?nbMachines)
+       (GROUP_CONCAT(?machine ; separator=" + ") AS ?machines) WHERE {
+  ?operation rec:machineCompatibleSuggeree ?m . ?m rec:nomMachine ?machine .
+  ?operation rec:concerneParcelle ?p . ?p rec:cultiveeEn ?cu .
+  ?cu rdfs:label ?culture .
+}
+GROUP BY ?operation ?culture
+ORDER BY ?operation

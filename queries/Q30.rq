@@ -1,0 +1,9 @@
+# Q30 — CONTRÔLE DE COMPLÉTUDE (doit rester VIDE) : toute opération doit avoir
+#       un organisme traitant INFÉRÉ (règles R1/R2) et une référence de suivi
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?reference ?manque
+WHERE {
+  ?op a rec:OperationRecolte ; rec:referenceSuivi ?reference .
+  FILTER NOT EXISTS { ?op rec:traiteePar ?o }
+  BIND("AUCUN organisme inféré (trou dans la couverture)" AS ?manque)
+}

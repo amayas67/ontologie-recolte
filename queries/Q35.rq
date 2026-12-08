@@ -1,0 +1,26 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# Q35 — requête FÉDÉRÉE vers l'endpoint officiel AGROVOC (FAO) :
+# récupère les libellés FR des concepts FAO alignés avec notre ontologie
+# (le SERVICE s'exécute sur http://agrovoc.fao.org/sparql).
+#
+# GESTION D'ERREURS / REPLI :
+#   - Sans réseau (ou si le service FAO refuse les requêtes fédérées), cette
+#     requête échoue : elle est tolérée hors ligne par build_and_run.py (les
+#     correspondances restent dans le graphe LOCAL — Q34 donne l'inventaire
+#     complet sans réseau).
+#   - Le endpoint local (/sparql) renvoie un JSON d'erreur explicite (HTTP 400)
+#     au lieu de planter.
+#   - AGROVOC n'annonce pas d'endpoint fédéré garanti : préférer la solution de
+#     repli locale pour une exploitation en production.
+# En ligne : ~14 lignes (une par concept AGROVOC aligné).
+SELECT ?concept ?agrovoc ?libelle WHERE {
+  { ?concept skos:exactMatch ?agrovoc } UNION { ?concept skos:closeMatch ?agrovoc }
+  FILTER(STRSTARTS(STR(?agrovoc), "http://aims.fao.org/aos/agrovoc/"))
+  SERVICE <http://agrovoc.fao.org/sparql> {
+    ?agrovoc skos:prefLabel ?libelle .
+    FILTER(LANG(?libelle) = "fr")
+  }
+}
+ORDER BY ?concept

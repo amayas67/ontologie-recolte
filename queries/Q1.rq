@@ -1,0 +1,28 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+
+# Q1 — Demandes de moissonneuse-batteuse avec les machines COMPATIBLES
+# SUGGÉRÉES par le raisonneur (chaîne concerneParcelle ∘ cultiveeEn ∘
+# compatibleAvec⁻ — souvent PLUSIEURS par demande : 2 moissonneuses par
+# espèce ; le choix de l'affectation finale revient à l'administrateur),
+# par qui, dans quelle wilaya (chemin parcelle → commune → wilaya), surface.
+# CORRECTIF du 06/12 (v2, demande de l'utilisateur) : UNE SEULE LIGNE PAR
+# DEMANDE — les machines suggérées sont AGRÉGÉES en LISTE dans la colonne
+# ?machines (GROUP_CONCAT + COUNT). Les versions précédentes répétaient la
+# demande/personne autant de fois qu'il y a de machines compatibles
+# (v1 : lignes identiques car ?m non projetée ; v2 provisoire : une ligne
+# par machine) — désormais la personne apparaît UNE fois avec sa liste.
+SELECT ?demande ?agriculteur ?wilaya ?surface
+       (COUNT(?m) AS ?nbMachines)
+       (GROUP_CONCAT(?machine ; separator=" + ") AS ?machines) WHERE {
+  ?demande a rec:DemandeMoisson ; rec:machineCompatibleSuggeree ?m .
+  ?m a rec:MoissonneuseBatteuse ; rec:nomMachine ?machine .
+  ?demande rec:faitePar ?a . ?a rec:nom ?agriculteur .
+  ?demande rec:superficieHa ?surface .
+  ?demande rec:concerneParcelle ?p . ?p rec:situeeDans ?c . ?c rec:dansWilaya ?z .
+  ?z rec:nomZone ?wilaya .
+}
+GROUP BY ?demande ?agriculteur ?wilaya ?surface
+ORDER BY ?demande

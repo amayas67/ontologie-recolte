@@ -1,0 +1,17 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q43 — STATUTS PAR CANAL : répartition croisée des dossiers (demande de
+# moisson / déclaration de production) par statut du workflow (« en
+# attente », « en cours », « traitée », « rejetée »), avec la surface totale
+# (SUM) — la vue synthétique du back-office, en une seule requête (le UNION
+# matérialise le canal car OperationRecolte est abstraite : toute opération
+# est une demande OU une déclaration).
+SELECT ?canal ?statut (COUNT(?op) AS ?nbDossiers) (SUM(?sup) AS ?surfaceHa)
+WHERE {
+  ?op rec:statutTraitement ?statut ; rec:superficieHa ?sup .
+  { ?op a rec:DemandeMoisson . BIND("demande de moisson" AS ?canal) }
+  UNION
+  { ?op a rec:DeclarationProduction . BIND("déclaration de production" AS ?canal) }
+}
+GROUP BY ?canal ?statut
+ORDER BY ?canal ?statut

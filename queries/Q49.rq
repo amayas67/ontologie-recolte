@@ -1,0 +1,14 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+
+# Q49 — CALENDRIER DE CAMPAGNE : répartition MENSUELLE des opérations
+# (fonction MONTH sur dateOperation) — nombre de dossiers et surface totale
+# par mois, pour dimensionner le parc avant le pic de moisson.
+SELECT ?mois (COUNT(?op) AS ?nbOperations) (SUM(?sup) AS ?surfaceHa)
+WHERE {
+  ?op a rec:OperationRecolte ;
+      rec:dateOperation ?date ;
+      rec:superficieHa ?sup .
+  BIND(MONTH(?date) AS ?mois)
+}
+GROUP BY ?mois
+ORDER BY ?mois

@@ -1,0 +1,21 @@
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q32 — CARTES FELLAH RECENSÉES DANS L'ABox : chaque carte avec son
+# numéro, son titulaire (nom, prénom, téléphone), la date de délivrance et la
+# confirmation aCarteFellah = vrai du titulaire. C'est la requête utilisée à la
+# soumission du formulaire n°1 : le numéro saisi doit y figurer avec les MÊMES
+# informations que le formulaire (nom, prénom, téléphone) — sinon la carte
+# n'est pas reconnue recencée. La sous-reqûete d'unicité (commentée en garde
+# Q32b dans le build) vérifie qu'aucun numéro n'est recensé en double.
+SELECT ?numeroCarte ?nom ?prenom ?telephone ?dateDelivrance WHERE {
+  ?c a rec:Carte ;
+     rec:numeroCarte   ?numeroCarte ;
+     rec:dateDelivrance ?dateDelivrance ;
+     rec:estPorteePar   ?a .
+  ?a a rec:Agriculteur ;
+     rec:aCarteFellah "true"^^xsd:boolean ;
+     rec:nom          ?nom ;
+     rec:prenom       ?prenom .
+  OPTIONAL { ?a rec:telephone ?telephone }
+} ORDER BY ?numeroCarte

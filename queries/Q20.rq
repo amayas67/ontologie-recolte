@@ -1,0 +1,11 @@
+# Q20 — Machines jamais suggérées (aucune machineCompatibleSuggeree inférée vers elles) :
+#       la chaîne ne suggère que les moissonneuses-batteuses compatibles, les
+#       tracteurs, presses, remorques et faucheuses restent hors allocation.
+PREFIX rec: <https://amayas67.github.io/ontologie-recolte/recolte#>
+SELECT ?machine ?type
+WHERE {
+  ?m rec:nomMachine ?machine ; a ?type .
+  FILTER(?type IN (rec:Tracteur, rec:RamasseusePresse, rec:Remorque, rec:Faucheuse))
+  FILTER NOT EXISTS { ?op rec:machineCompatibleSuggeree ?m }
+}
+ORDER BY ?machine
